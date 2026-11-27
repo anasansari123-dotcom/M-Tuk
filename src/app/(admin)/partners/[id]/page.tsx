@@ -12,28 +12,16 @@ import type { PartnerApplication } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Partner application" };
 
-type DocKey = "selfie_path" | "id_path" | "aadhaar_back_path" | "pan_path" | "license_path" | "rc_path" | "photo_path";
+type DocKey = "selfie_path" | "id_path" | "aadhaar_back_path" | "license_path" | "photo_path";
 
 // Selfie first, then the IDs it is matched against.
 const docs: { key: DocKey; label: string; hint: string }[] = [
   { key: "selfie_path", label: "Live photo", hint: "Match the face with Aadhaar and licence" },
-  { key: "id_path", label: "Aadhaar – front", hint: "Name, DOB and last 4 digits must match" },
+  { key: "id_path", label: "Aadhaar – front", hint: "Name and last 4 digits must match" },
   { key: "aadhaar_back_path", label: "Aadhaar – back", hint: "Address must match the form" },
-  { key: "pan_path", label: "PAN card", hint: "PAN number and name must match" },
   { key: "license_path", label: "Driving licence", hint: "Number, validity and vehicle class" },
-  { key: "rc_path", label: "Vehicle RC", hint: "Registration number must match" },
   { key: "photo_path", label: "Vehicle photo", hint: "Number plate visible" },
 ];
-
-function ageFrom(dob: string | null) {
-  if (!dob) return null;
-  const born = new Date(dob);
-  const now = new Date();
-  let age = now.getFullYear() - born.getFullYear();
-  const beforeBirthday = now.getMonth() < born.getMonth() || (now.getMonth() === born.getMonth() && now.getDate() < born.getDate());
-  if (beforeBirthday) age -= 1;
-  return age;
-}
 
 function licenceState(row: PartnerApplication) {
   if (!row.license_expiry) return null;
@@ -57,7 +45,6 @@ export default async function PartnerApplicationPage({ params }: PageProps<"/par
     listPartnerMessages(row.id),
   ]);
 
-  const age = ageFrom(row.dob);
   const licence = licenceState(row);
   const missing = docs.filter((doc) => !row[doc.key]).map((doc) => doc.label);
 
@@ -92,7 +79,6 @@ export default async function PartnerApplicationPage({ params }: PageProps<"/par
               items={[
                 { label: "Email", value: row.email },
                 { label: "Phone", value: row.phone || "—" },
-                { label: "Date of birth", value: row.dob ? `${formatDate(row.dob)}${age !== null ? ` (${age} yrs)` : ""}` : "—" },
                 { label: "Address", value: row.address ? `${row.address}${row.pincode ? ` – ${row.pincode}` : ""}` : "—" },
                 { label: "City", value: row.city || "—" },
               ]}
@@ -102,7 +88,6 @@ export default async function PartnerApplicationPage({ params }: PageProps<"/par
             <KeyValues
               items={[
                 { label: "Aadhaar", value: row.aadhaar_last4 ? <span className="font-mono">XXXX XXXX {row.aadhaar_last4}</span> : "—" },
-                { label: "PAN", value: row.pan_number ? <span className="font-mono">{row.pan_number}</span> : "—" },
                 { label: "Licence number", value: row.license_number ? <span className="font-mono">{row.license_number}</span> : "—" },
                 {
                   label: "Licence valid till",

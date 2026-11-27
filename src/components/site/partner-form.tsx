@@ -65,8 +65,6 @@ export function PartnerForm() {
   const errorRef = useRef<HTMLParagraphElement>(null);
 
   const now = new Date();
-  const adultBy = new Date(now);
-  adultBy.setFullYear(now.getFullYear() - 18);
 
   const message = clientError || (state && !state.ok ? state.message : "");
 
@@ -99,9 +97,6 @@ export function PartnerForm() {
           <Field id="name" label="Full name (as on Aadhaar)">
             <Input id="name" name="name" required autoComplete="name" className="h-11" placeholder="Ravi Kumar" />
           </Field>
-          <Field id="dob" label="Date of birth" hint="You must be 18 or older.">
-            <Input id="dob" name="dob" type="date" required max={isoDate(adultBy)} min="1940-01-01" className="h-11" />
-          </Field>
           <Field id="phone" label="Mobile number" hint="Trip alerts and calls from the desk use this number.">
             <Input id="phone" name="phone" required inputMode="numeric" autoComplete="tel" className="h-11" placeholder="98765 43210" />
           </Field>
@@ -130,22 +125,16 @@ export function PartnerForm() {
       </section>
 
       <section className="space-y-5">
-        <SectionTitle step="3" eyebrow="Identity" title="Aadhaar and PAN" body="Clear photo or PDF of each side, all four corners visible. JPG, PNG, WebP or PDF under 5 MB." color="#063F78" />
+        <SectionTitle step="3" eyebrow="Identity" title="Aadhaar card" body="Clear photo or PDF of each side, all four corners visible. JPG, PNG, WebP or PDF under 5 MB." color="#063F78" />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="aadhaarNumber" label="Aadhaar number" hint="Only the last 4 digits are stored.">
             <Input id="aadhaarNumber" name="aadhaarNumber" required inputMode="numeric" autoComplete="off" maxLength={14} className="h-11 tracking-widest" placeholder="1234 5678 9012" />
-          </Field>
-          <Field id="panNumber" label="PAN number">
-            <Input id="panNumber" name="panNumber" required autoComplete="off" maxLength={10} pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]" className="h-11 uppercase tracking-widest" placeholder="ABCDE1234F" />
           </Field>
           <Field id="idDoc" label="Aadhaar card – front">
             <Input id="idDoc" name="idDoc" type="file" required accept={docTypes} className={fileClass} />
           </Field>
           <Field id="aadhaarBack" label="Aadhaar card – back">
             <Input id="aadhaarBack" name="aadhaarBack" type="file" required accept={docTypes} className={fileClass} />
-          </Field>
-          <Field id="pan" label="PAN card">
-            <Input id="pan" name="pan" type="file" required accept={docTypes} className={fileClass} />
           </Field>
         </div>
       </section>
@@ -167,9 +156,6 @@ export function PartnerForm() {
           </Field>
           <Field id="license" label="Driving licence (photo or PDF)">
             <Input id="license" name="license" type="file" required accept={docTypes} className={fileClass} />
-          </Field>
-          <Field id="rc" label="Vehicle RC">
-            <Input id="rc" name="rc" type="file" required accept={docTypes} className={fileClass} />
           </Field>
           <Field id="photo" label="Vehicle photo" hint="Full e-rickshaw with the number plate visible.">
             <Input id="photo" name="photo" type="file" required accept={imageTypes} className={fileClass} />
