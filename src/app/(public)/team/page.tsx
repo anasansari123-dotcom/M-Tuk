@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { company, story, team } from "@/lib/site";
+import { company, members, story, team } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Leadership",
@@ -21,8 +21,11 @@ export default function TeamPage() {
       </p>
 
       {/* Quick jump links */}
-      <nav aria-label="Leadership profiles" className="mt-8 grid gap-3 sm:grid-cols-3">
-        {team.map((person) => (
+      <nav aria-label="Team profiles" className="mt-8 grid gap-3 sm:grid-cols-3">
+        {[
+          ...team.map((p) => ({ slug: p.slug, name: p.name, title: p.title, photo: p.photo })),
+          ...members.map((m) => ({ slug: m.slug, name: m.name, title: m.role, photo: m.photo })),
+        ].map((person) => (
           <a
             key={person.slug}
             href={`#${person.slug}`}
@@ -127,6 +130,45 @@ export default function TeamPage() {
           </article>
         ))}
       </div>
+
+      {/* Core team */}
+      <section id="core-team" className="mt-14 scroll-mt-24 sm:mt-20">
+        <p className="text-xs font-semibold tracking-[0.2em] text-[#00A84F] uppercase">Our team</p>
+        <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#042D58] sm:text-3xl">
+          The people who keep things moving
+        </h2>
+        <div className="mt-8 grid gap-5 sm:grid-cols-3">
+          {members.map((member) => (
+            <article
+              key={member.slug}
+              id={member.slug}
+              className="scroll-mt-24 overflow-hidden rounded-[28px] bg-white shadow-[0_12px_40px_rgba(6,63,120,0.06)]"
+            >
+              <Image
+                src={member.photo}
+                alt={`Portrait of ${member.name}`}
+                width={480}
+                height={640}
+                className="aspect-[4/5] w-full object-cover object-top"
+              />
+              <div className="p-5">
+                <h3 className="text-lg font-extrabold text-[#042D58]">Mr. {member.name}</h3>
+                <p className="mt-1 text-xs font-bold tracking-wide text-[#B08A3E] uppercase">{member.role}</p>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {member.tags.map((tag) => (
+                    <li
+                      key={tag}
+                      className="rounded-full bg-[#F2F5F9] px-3 py-1 text-xs font-medium text-[#34516B]"
+                    >
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
 
       {/* Story */}
       <section className="mt-14 sm:mt-20">

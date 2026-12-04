@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, MapPin, ShieldCheck, Smartphone, Wallet } from "lucide-react";
-import { brand, partnerSteps, team } from "@/lib/site";
+import { brand, members, partnerSteps, team } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: { absolute: `${brand.name} · ${brand.tagline}` },
@@ -123,10 +123,13 @@ export default function LandingPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-        <p className="text-xs font-semibold tracking-[0.2em] text-[#00A84F] uppercase">Leadership</p>
+        <p className="text-xs font-semibold tracking-[0.2em] text-[#00A84F] uppercase">Our team</p>
         <h2 className="mt-2 text-2xl font-extrabold text-[#042D58] sm:text-3xl">The people behind MTUK</h2>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {team.map((person) => (
+          {[
+            ...team.map((p) => ({ slug: p.slug, name: p.name, title: p.title, photo: p.photo })),
+            ...members.map((m) => ({ slug: m.slug, name: m.name, title: m.role, photo: m.photo })),
+          ].map((person) => (
             <Link
               key={person.slug}
               href={`/team#${person.slug}`}
@@ -147,7 +150,7 @@ export default function LandingPage() {
           ))}
         </div>
         <Link href="/team" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#00A84F]">
-          View leadership profiles
+          Meet the team
           <ArrowRight className="size-4" aria-hidden />
         </Link>
       </section>

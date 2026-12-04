@@ -139,6 +139,38 @@ export const team: Leader[] = [
   },
 ];
 
+export type Member = {
+  slug: string;
+  name: string;
+  role: string;
+  photo: string;
+  tags: string[];
+};
+
+export const members: Member[] = [
+  {
+    slug: "krishna",
+    name: "Krishna",
+    role: "Social Media Manager",
+    photo: "/team/krishna.jpg",
+    tags: ["Social media"],
+  },
+  {
+    slug: "suyash-sharma",
+    name: "Suyash Sharma",
+    role: "Technical & Social Media",
+    photo: "/team/suyash-sharma.jpg",
+    tags: ["Technical", "Social media"],
+  },
+  {
+    slug: "manish-sehgal",
+    name: "Manish Sehgal",
+    role: "Technical & Social Media",
+    photo: "/team/manish-sehgal.jpg",
+    tags: ["Technical", "Social media"],
+  },
+];
+
 export const story = {
   intro:
     "MTUK Nagar Ride started from a simple gap: passengers waiting on the roadside, and e-rickshaw drivers circling without a clear next trip.",
