@@ -4,12 +4,21 @@ export const brand = {
   tagline: "Apna Nagar. Apni Ride.",
   description:
     "Live e-rickshaw booking for passengers and verified local service providers. Same app, same network, same fare you see before you ride.",
-  email: "hello@mtuknagarride.com",
-  phone: "",
+  email: "mtukride@gmail.com",
+  phone: "89798 69805",
+  // E.164 form for tel: and WhatsApp links.
+  phoneIntl: "+918979869805",
+  whatsapp: `https://wa.me/918979869805?text=${encodeURIComponent("Hi MTUK Nagar Ride, I have a question.")}`,
   hours: "6:00 AM – 11:00 PM · All days",
   city: "Your nagar, on demand",
   logo: "/mtuk-logo.png",
+  heroImage: "/hero-section.png",
 };
+
+export const socials = [
+  { id: "facebook", label: "Facebook", href: "https://www.facebook.com/share/1dx3p6HboU/" },
+  { id: "instagram", label: "Instagram", handle: "@mtuk_ride", href: "https://www.instagram.com/mtuk_ride" },
+] as const;
 
 export const nav = [
   { href: "/", label: "Home" },
@@ -190,12 +199,12 @@ export const partnerSteps = [
   {
     step: "01",
     title: "Apply on this website",
-    body: "Share your details, Aadhaar, PAN, licence, RC and a live photo. This is the only place we collect partner KYC.",
+    body: "Share your details and take a live photo. Aadhaar, licence and vehicle photo uploads are optional but speed up approval.",
   },
   {
     step: "02",
     title: "Admin verifies you",
-    body: "The operations team reviews your Aadhaar, PAN, licence, RC and live photo on the same dashboard that runs live rides.",
+    body: "The operations team reviews your details, live photo and any documents you shared on the same dashboard that runs live rides.",
   },
   {
     step: "03",

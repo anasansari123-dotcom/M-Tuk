@@ -125,16 +125,16 @@ export function PartnerForm() {
       </section>
 
       <section className="space-y-5">
-        <SectionTitle step="3" eyebrow="Identity" title="Aadhaar card" body="Clear photo or PDF of each side, all four corners visible. JPG, PNG, WebP or PDF under 5 MB." color="#063F78" />
+        <SectionTitle step="3" eyebrow="Identity" title="Aadhaar card" body="Card uploads are optional, but they speed up verification. Clear photo or PDF, all four corners visible. JPG, PNG, WebP or PDF under 5 MB." color="#063F78" />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="aadhaarNumber" label="Aadhaar number" hint="Only the last 4 digits are stored.">
             <Input id="aadhaarNumber" name="aadhaarNumber" required inputMode="numeric" autoComplete="off" maxLength={14} className="h-11 tracking-widest" placeholder="1234 5678 9012" />
           </Field>
-          <Field id="idDoc" label="Aadhaar card – front">
-            <Input id="idDoc" name="idDoc" type="file" required accept={docTypes} className={fileClass} />
+          <Field id="idDoc" label="Aadhaar card – front (optional)">
+            <Input id="idDoc" name="idDoc" type="file" accept={docTypes} className={fileClass} />
           </Field>
-          <Field id="aadhaarBack" label="Aadhaar card – back">
-            <Input id="aadhaarBack" name="aadhaarBack" type="file" required accept={docTypes} className={fileClass} />
+          <Field id="aadhaarBack" label="Aadhaar card – back (optional)">
+            <Input id="aadhaarBack" name="aadhaarBack" type="file" accept={docTypes} className={fileClass} />
           </Field>
         </div>
       </section>
@@ -154,17 +154,17 @@ export function PartnerForm() {
           <Field id="vehicleModel" label="Vehicle model">
             <Input id="vehicleModel" name="vehicleModel" required className="h-11" placeholder="Piaggio Ape E-City" defaultValue="E-Rickshaw" />
           </Field>
-          <Field id="license" label="Driving licence (photo or PDF)">
-            <Input id="license" name="license" type="file" required accept={docTypes} className={fileClass} />
+          <Field id="license" label="Driving licence – photo or PDF (optional)">
+            <Input id="license" name="license" type="file" accept={docTypes} className={fileClass} />
           </Field>
-          <Field id="photo" label="Vehicle photo" hint="Full e-rickshaw with the number plate visible.">
-            <Input id="photo" name="photo" type="file" required accept={imageTypes} className={fileClass} />
+          <Field id="photo" label="Vehicle photo (optional)" hint="Full e-rickshaw with the number plate visible.">
+            <Input id="photo" name="photo" type="file" accept={imageTypes} className={fileClass} />
           </Field>
         </div>
       </section>
 
       <section className="space-y-5">
-        <SectionTitle step="5" eyebrow="Live photo" title="Take a selfie now" body="The admin matches this photo with your Aadhaar and licence. Gallery photos are not accepted." color="#00A84F" />
+        <SectionTitle step="5" eyebrow="Live photo · required" title="Take a selfie now" body="This is the only required photo. The admin uses it to verify you. Gallery photos are not accepted." color="#00A84F" />
         <SelfieCapture />
       </section>
 

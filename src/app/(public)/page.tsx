@@ -39,11 +39,22 @@ const forWhom = [
 export default function LandingPage() {
   return (
     <>
-      <section className="relative overflow-hidden bg-[#042D58] text-white">
-        <div className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-[#00A84F]/25 blur-2xl sm:size-80" />
-        <div className="pointer-events-none absolute bottom-0 -left-20 size-52 rounded-full bg-[#FFAA00]/20 blur-2xl sm:size-64" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 sm:gap-12 sm:px-6 sm:py-16 lg:grid-cols-[1.1fr_0.9fr] lg:py-20">
-          <div>
+      <section className="relative isolate overflow-hidden bg-[#042D58] text-white">
+        {/* Background photo: e-rickshaws sit on the right, the copy reads on a navy fade on the left. */}
+        <Image
+          src={brand.heroImage}
+          alt=""
+          fill
+          loading="eager"
+          fetchPriority="high"
+          sizes="100vw"
+          quality={80}
+          className="-z-20 object-cover object-[70%_center] lg:object-right"
+        />
+        <div className="absolute inset-0 -z-10 bg-[#042D58]/80 lg:bg-transparent lg:bg-linear-to-r lg:from-[#042D58] lg:from-35% lg:via-[#042D58]/75 lg:via-50% lg:to-transparent lg:to-75%" />
+        <div className="absolute inset-x-0 bottom-0 -z-10 h-24 bg-linear-to-t from-[#042D58]/60 to-transparent lg:hidden" />
+        <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:py-24">
+          <div className="max-w-xl">
             <div className="mb-5 inline-flex rounded-2xl bg-white px-3 py-2 sm:mb-6 sm:px-4">
               <Image src={brand.logo} alt="" width={220} height={80} className="h-10 w-auto sm:h-12" />
             </div>
@@ -66,14 +77,14 @@ export default function LandingPage() {
                 About MTUK
               </Link>
             </div>
-          </div>
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-            {stats.map((stat) => (
-              <div key={stat.label} className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur sm:rounded-3xl sm:p-5">
-                <p className="text-xl font-extrabold sm:text-2xl">{stat.value}</p>
-                <p className="mt-1 text-xs text-white/70 sm:text-sm">{stat.label}</p>
-              </div>
-            ))}
+            <div className="mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3 lg:mt-10">
+              {stats.map((stat) => (
+                <div key={stat.label} className="rounded-2xl border border-white/15 bg-white/10 p-3.5 backdrop-blur sm:p-4">
+                  <p className="text-lg font-extrabold sm:text-xl">{stat.value}</p>
+                  <p className="mt-0.5 text-xs text-white/70">{stat.label}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>

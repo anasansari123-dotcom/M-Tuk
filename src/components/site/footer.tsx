@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/site/logo";
+import { SocialLinks } from "@/components/site/social-icons";
 import { brand, nav } from "@/lib/site";
 
 export function SiteFooter() {
@@ -10,6 +11,7 @@ export function SiteFooter() {
           <Logo />
           <p className="mt-4 max-w-md text-sm leading-6 text-[#71869A]">{brand.description}</p>
           <p className="mt-3 text-sm font-semibold text-[#063F78]">{brand.tagline}</p>
+          <SocialLinks className="mt-5" />
         </div>
         <div>
           <p className="text-xs font-semibold tracking-[0.2em] text-[#00A84F] uppercase">Explore</p>
@@ -28,7 +30,12 @@ export function SiteFooter() {
           <ul className="mt-4 space-y-2.5 text-sm text-[#34516B]">
             <li>{brand.hours}</li>
             <li>
-              <a href={`mailto:${brand.email}`} className="hover:text-[#042D58]">
+              <a href={`tel:${brand.phoneIntl}`} className="hover:text-[#042D58]">
+                +91 {brand.phone}
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${brand.email}`} className="break-all hover:text-[#042D58]">
                 {brand.email}
               </a>
             </li>

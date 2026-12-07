@@ -68,7 +68,7 @@ export default async function PartnerApplicationPage({ params }: PageProps<"/par
       ) : null}
       {missing.length > 0 ? (
         <Notice tone="info" className="mb-6" title="Some documents are missing">
-          Not uploaded: {missing.join(", ")}. Older applications were submitted before these were required.
+          Not uploaded: {missing.join(", ")}. Only the live photo is required; ask the partner for the rest if you need them.
         </Notice>
       ) : null}
 

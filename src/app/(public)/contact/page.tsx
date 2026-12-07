@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Mail, Phone, Clock } from "lucide-react";
 import { ContactForm } from "@/components/site/contact-form";
-import { brand } from "@/lib/site";
+import { socialIcon } from "@/components/site/social-icons";
+import { brand, socials } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -29,17 +30,40 @@ export default function ContactPage() {
               </a>
             </div>
           </li>
-          {brand.phone ? (
-            <li className="flex gap-3 rounded-2xl bg-white p-4">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#FFF4D9] text-[#8A5A00]">
-                <Phone className="size-4" aria-hidden />
-              </span>
-              <div>
-                <p className="text-sm text-[#71869A]">Phone</p>
-                <p className="font-semibold text-[#042D58]">{brand.phone}</p>
-              </div>
-            </li>
-          ) : null}
+          <li className="flex gap-3 rounded-2xl bg-white p-4">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#FFF4D9] text-[#8A5A00]">
+              <Phone className="size-4" aria-hidden />
+            </span>
+            <div>
+              <p className="text-sm text-[#71869A]">Phone</p>
+              <a href={`tel:${brand.phoneIntl}`} className="font-semibold text-[#042D58]">
+                +91 {brand.phone}
+              </a>
+            </div>
+          </li>
+          {socials.map((item) => {
+            const Icon = socialIcon[item.id];
+            return (
+              <li key={item.id}>
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex gap-3 rounded-2xl bg-white p-4 transition-shadow hover:shadow-[0_8px_24px_rgba(6,63,120,0.08)]"
+                >
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#E7F8EE] text-[#00A84F]">
+                    <Icon className="size-5" />
+                  </span>
+                  <span>
+                    <span className="block text-sm text-[#71869A]">{item.label}</span>
+                    <span className="block font-semibold text-[#042D58]">
+                      {"handle" in item ? item.handle : "MTUK Nagar Ride"}
+                    </span>
+                  </span>
+                </a>
+              </li>
+            );
+          })}
           <li className="flex gap-3 rounded-2xl bg-white p-4">
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#E7F5FD] text-[#079BE5]">
               <Clock className="size-4" aria-hidden />

@@ -100,17 +100,24 @@ export async function submitPartnerApplication(_state: PublicState, formData: Fo
   });
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Check the form." };
 
-  const license = readFile(formData, "license", "driving licence");
-  const photo = readFile(formData, "photo", "vehicle photo", true);
-  const idDoc = readFile(formData, "idDoc", "Aadhaar card (front)");
-  const aadhaarBack = readFile(formData, "aadhaarBack", "Aadhaar card (back)");
+  // Only the live photo is required. The other documents are optional, but a file that is
+  // chosen must still be a valid type and size.
   const selfie = readFile(formData, "selfie", "live photo", true);
-  // Report the first missing document in the order the form shows them.
-  if (!idDoc.ok) return { ok: false, message: idDoc.error };
-  if (!aadhaarBack.ok) return { ok: false, message: aadhaarBack.error };
-  if (!license.ok) return { ok: false, message: license.error };
-  if (!photo.ok) return { ok: false, message: photo.error };
   if (!selfie.ok) return { ok: false, message: "Take a live photo with your camera." };
+  const optional = [
+    { key: "idDoc", label: "Aadhaar card (front)", name: "id", imagesOnly: false },
+    { key: "aadhaarBack", label: "Aadhaar card (back)", name: "aadhaar_back", imagesOnly: false },
+    { key: "license", label: "Driving licence", name: "license", imagesOnly: false },
+    { key: "photo", label: "Vehicle photo", name: "photo", imagesOnly: true },
+  ] as const;
+  const chosen: Partial<Record<(typeof optional)[number]["name"], { file: File; imagesOnly: boolean }>> = {};
+  for (const doc of optional) {
+    const value = formData.get(doc.key);
+    if (!(value instanceof File) || value.size === 0) continue;
+    const result = readFile(formData, doc.key, doc.label, doc.imagesOnly);
+    if (!result.ok) return { ok: false, message: result.error };
+    chosen[doc.name] = { file: result.file, imagesOnly: doc.imagesOnly };
+  }
 
   const supabase = createAnonClient();
   const { data: applicationId, error: insertError } = await supabase.rpc("submit_partner_kyc", {
@@ -134,13 +141,13 @@ export async function submitPartnerApplication(_state: PublicState, formData: Fo
   }
 
   const id = String(applicationId);
-  const uploads: { path: string; file: File }[] = [
-    { path: `${id}/license.${extensionFor(license.file)}`, file: license.file },
-    { path: `${id}/photo.${extensionFor(photo.file, true)}`, file: photo.file },
-    { path: `${id}/id.${extensionFor(idDoc.file)}`, file: idDoc.file },
-    { path: `${id}/aadhaar_back.${extensionFor(aadhaarBack.file)}`, file: aadhaarBack.file },
-    { path: `${id}/selfie.${extensionFor(selfie.file, true)}`, file: selfie.file },
-  ];
+  const paths = { license: "", photo: "", id: "", aadhaar_back: "", selfie: `${id}/selfie.${extensionFor(selfie.file, true)}` };
+  const uploads: { path: string; file: File }[] = [{ path: paths.selfie, file: selfie.file }];
+  for (const [name, doc] of Object.entries(chosen) as [keyof typeof chosen, { file: File; imagesOnly: boolean }][]) {
+    const path = `${id}/${name}.${extensionFor(doc.file, doc.imagesOnly)}`;
+    paths[name] = path;
+    uploads.push({ path, file: doc.file });
+  }
 
   for (const item of uploads) {
     const { error } = await supabase.storage.from("partner-documents").upload(item.path, item.file, {
@@ -158,13 +165,13 @@ export async function submitPartnerApplication(_state: PublicState, formData: Fo
 
   const { error: attachError } = await supabase.rpc("attach_partner_kyc_documents", {
     p_id: id,
-    p_license_path: uploads[0].path,
+    p_license_path: paths.license,
     p_rc_path: "",
-    p_photo_path: uploads[1].path,
-    p_id_path: uploads[2].path,
-    p_aadhaar_back_path: uploads[3].path,
+    p_photo_path: paths.photo,
+    p_id_path: paths.id,
+    p_aadhaar_back_path: paths.aadhaar_back,
     p_pan_path: "",
-    p_selfie_path: uploads[4].path,
+    p_selfie_path: paths.selfie,
   });
   if (attachError) return { ok: false, message: describeError(attachError, "Could not attach your documents.") };
 
