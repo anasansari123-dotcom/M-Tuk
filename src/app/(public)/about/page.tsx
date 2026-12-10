@@ -3,11 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { Building2, Eye, Network, Store, Target, Truck, Users } from "lucide-react";
 import { brand, companyAbout, team } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "About Us",
-  description: `${companyAbout.name}: ${companyAbout.tagline} The team behind ${brand.name}.`,
-};
+  description: `${companyAbout.name}: ${companyAbout.tagline} The team behind ${brand.name}, building smart local mobility for Tier-2 and Tier-3 cities in India.`,
+  path: "/about",
+  keywords: ["about MTUK", "M-TUK Innovations startup", "local mobility startup India"],
+});
 
 const focusIcons = [Network, Truck, Store, Building2, Users];
 

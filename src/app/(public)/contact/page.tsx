@@ -3,11 +3,14 @@ import { Mail, Phone, Clock } from "lucide-react";
 import { ContactForm } from "@/components/site/contact-form";
 import { socialIcon } from "@/components/site/social-icons";
 import { brand, socials } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Contact",
-  description: "Talk to the MTUK Nagar Ride team about partnerships, rides, or the product.",
-};
+  description: "Talk to the MTUK Nagar Ride team about rides, partnerships or the app. Call, WhatsApp or email us, 6 AM to 11 PM, all days.",
+  path: "/contact",
+  keywords: ["MTUK contact number", "MTUK Nagar Ride customer care", "e-rickshaw booking helpline"],
+});
 
 export default function ContactPage() {
   return (

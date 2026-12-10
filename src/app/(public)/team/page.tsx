@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { company, members, story, team } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Leadership",
-  description: `The leadership team of ${company}, the company behind MTUK Nagar Ride.`,
-};
+  description: `Meet the leadership team of ${company}, the company behind MTUK Nagar Ride.`,
+  path: "/team",
+  keywords: ["MTUK founder", "M-TUK Innovations team", "Mukul Jain MTUK"],
+});
 
 export default function TeamPage() {
   return (

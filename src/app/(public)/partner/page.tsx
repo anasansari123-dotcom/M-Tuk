@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { PartnerForm } from "@/components/site/partner-form";
 import { partnerSteps } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Become a partner",
-  description: "Submit your e-rickshaw documents. After MTUK verifies you, sign in to the app and pick up rides.",
-};
+  description: "Drive with MTUK Nagar Ride. Submit your e-rickshaw documents online, get verified and start earning on nearby rides in the MTUK app.",
+  path: "/partner",
+  keywords: ["e-rickshaw driver registration", "join MTUK as driver", "MTUK Captain", "e-rickshaw earning"],
+});
 
 export default function PartnerPage() {
   return (

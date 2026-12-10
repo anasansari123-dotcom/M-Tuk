@@ -3,11 +3,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, MapPin, ShieldCheck, Smartphone, Wallet } from "lucide-react";
 import { brand, members, partnerSteps, team } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: { absolute: `${brand.name} · ${brand.tagline}` },
-  description: brand.description,
-  robots: { index: true, follow: true },
+  ...pageMetadata({
+    title: `${brand.name} · ${brand.tagline}`,
+    description: `Book a nearby e-rickshaw with ${brand.name}. See the fare before you ride, track the trip live and ride with verified local drivers. First ride free.`,
+    path: "/",
+    keywords: ["e-rickshaw booking app", "book e-rickshaw near me", "MTUK app download"],
+  }),
+  title: { absolute: `${brand.name} · ${brand.tagline} | E-Rickshaw Booking App` },
 };
 
 const stats = [
