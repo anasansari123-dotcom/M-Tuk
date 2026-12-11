@@ -7,7 +7,7 @@ import { CancelRide } from "@/components/admin/cancel-ride";
 import { Notice } from "@/components/admin/notice";
 import { getCancelInfo, getRide, listAudit } from "@/lib/data";
 import { formatDateTime, formatKm, formatRupees, shortId, timeAgo } from "@/lib/format";
-import { adminCancellableStatuses } from "@/lib/types";
+import { adminCancellableStatuses, rideTypeLabel } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Ride" };
@@ -91,6 +91,13 @@ export default async function RidePage({ params }: PageProps<"/rides/[id]">) {
                       <a href={mapsLink(r.drop_lat, r.drop_lng)} target="_blank" rel="noreferrer" className="ml-2 text-xs text-primary hover:underline">Open map</a>
                     </>
                   ),
+                },
+                {
+                  label: "Ride type",
+                  value:
+                    r.ride_type === "private"
+                      ? "Private (whole e-rickshaw, no other passengers)"
+                      : `${rideTypeLabel(r)} (driver may carry other sharing passengers)`,
                 },
                 { label: "Estimated distance", value: formatKm(r.distance_km) },
                 { label: "Estimated time", value: `${r.minutes} min` },

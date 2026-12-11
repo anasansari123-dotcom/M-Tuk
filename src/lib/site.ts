@@ -13,6 +13,9 @@ export const brand = {
   city: "Your nagar, on demand",
   logo: "/mtuk-logo.png",
   heroImage: "/hero-section.png",
+  // Google Play links. Leave empty until the app is live: the site then shows "Coming soon".
+  passengerAppUrl: "",
+  captainAppUrl: "",
 };
 
 export const socials = [
@@ -22,6 +25,8 @@ export const socials = [
 
 export const nav = [
   { href: "/", label: "Home" },
+  { href: "/#fares", label: "Fares" },
+  { href: "/#faq", label: "FAQ" },
   { href: "/about", label: "About" },
   { href: "/team", label: "Team" },
   { href: "/partner", label: "Become a partner" },
@@ -154,15 +159,22 @@ export type Member = {
   role: string;
   photo: string;
   tags: string[];
+  // Optional profile text: the first paragraph shows on the card, the rest under "Read more".
+  bio?: string[];
 };
 
 export const members: Member[] = [
   {
     slug: "krishna",
     name: "Krishna",
-    role: "Social Media Manager",
+    role: "Social Media Manager & Digital Influencer",
     photo: "/team/krishna.jpg",
-    tags: ["Social media"],
+    tags: ["Social media", "Digital branding", "Influencer marketing"],
+    bio: [
+      "Mr. Krishna is the Social Media Manager and Digital Influencer at M-TUK Innovations, where he is responsible for managing the company's social media presence, digital branding, and online audience engagement.",
+      "He plays a key role in developing and executing social media strategies across platforms like Instagram and Facebook, creating engaging content, managing brand communication, and strengthening the company's digital identity. His work focuses on content planning, social media growth, trend analysis, influencer marketing, and building meaningful connections with online audiences.",
+      "Alongside his role in social media management, he brings experience as an Instagram and Facebook Influencer, understanding audience behavior, content trends, and digital engagement. Working closely with the founding and marketing teams, he aims to enhance M-TUK Innovations' brand visibility, connect with target audiences, promote its services, and build a strong and recognizable digital presence.",
+    ],
   },
   {
     slug: "suyash-sharma",
@@ -195,6 +207,81 @@ export const story = {
   ],
 };
 
+// How a passenger ride works, start to finish.
+export const rideSteps = [
+  { title: "Set pickup and drop", body: "Your GPS location fills the pickup. Search any place, landmark or past trip for the drop." },
+  { title: "Choose Sharing or Private", body: "See both fares before you book. Sharing is per seat; Private is the whole e-rickshaw." },
+  { title: "Share your OTP", body: "Track the driver live. When they arrive, tell them your 4-digit OTP to start the ride." },
+  { title: "Pay cash at the drop", body: "The fare you saw at booking is the fare you pay. No surge, no hidden charges." },
+];
+
+export const rideTypes = [
+  {
+    id: "sharing",
+    title: "Sharing",
+    tagline: "Cheapest way to travel",
+    points: [
+      "Pay only for your seat (book 1 or 2 seats)",
+      "The driver may pick up others going your way",
+      "Your fare never goes up when others join",
+    ],
+    bestFor: "Daily travel, students, office and market trips",
+  },
+  {
+    id: "private",
+    title: "Private",
+    tagline: "The whole e-rickshaw, just for you",
+    points: [
+      "No other passenger on your trip",
+      "Room for up to 4 people and luggage",
+      "Often picked up faster: the driver earns more",
+    ],
+    bestFor: "Family, luggage, late evening and urgent trips",
+  },
+] as const;
+
+export const safety = [
+  { title: "Verified drivers", body: "Every driver's identity and documents are checked by the MTUK team before they can take a ride." },
+  { title: "OTP on every ride", body: "The trip starts only after you share your OTP, so you always get into the right e-rickshaw." },
+  { title: "Live tracking", body: "Watch the driver come to you and follow your trip on the map until the drop." },
+  { title: "Location on record", body: "While online, a driver's live location is shared with the MTUK team and local traffic police." },
+];
+
+export const faqs = [
+  {
+    q: "How do I book an e-rickshaw?",
+    a: "Open the MTUK Nagar Ride app, set your pickup and drop, choose Sharing or Private, and tap Book. A nearby verified driver accepts and you can track them live.",
+  },
+  {
+    q: "What is the difference between Sharing and Private?",
+    a: "Sharing is priced per seat and the driver may pick up other passengers going your way. Private books the whole e-rickshaw for you (up to 4 people) and costs 4 times the seat fare.",
+  },
+  {
+    q: "How is the fare calculated?",
+    a: "A sharing seat costs ₹10 up to 3 km, ₹15 up to 5 km, then ₹5 for every extra km. Private is 4 times that. The fare is fixed when you book and does not change during the ride.",
+  },
+  {
+    q: "Can I switch between Sharing and Private after booking?",
+    a: "Yes. While you are still waiting for a driver, you can switch on the ride screen. The app shows the new fare before you switch.",
+  },
+  {
+    q: "How do I pay?",
+    a: "Pay the driver in cash when you reach your drop.",
+  },
+  {
+    q: "Can I cancel a ride?",
+    a: "Yes, from the ride screen, until the driver reaches your pickup. Just pick a reason so we can improve.",
+  },
+  {
+    q: "When does MTUK run?",
+    a: `Every day, ${brand.hours.split(" · ")[0]}.`,
+  },
+  {
+    q: "How do I become an MTUK driver?",
+    a: "Apply on the Become a partner page with your details and a live photo. After the MTUK team verifies you, sign in to the MTUK Captain app and go online.",
+  },
+];
+
 export const partnerSteps = [
   {
     step: "01",
@@ -208,12 +295,12 @@ export const partnerSteps = [
   },
   {
     step: "03",
-    title: "Sign in to the app",
-    body: "Use the email and password from your application. Your service-provider profile is already waiting.",
+    title: "Sign in to MTUK Captain",
+    body: "Open the MTUK Captain app and sign in with the email and password from your application. Your profile is already waiting.",
   },
   {
     step: "04",
-    title: "Go online and pick up",
-    body: "Approved partners receive nearby requests, start with the passenger OTP, and complete the trip.",
+    title: "Go online and earn",
+    body: "Get nearby Private and Sharing requests, start each trip with the passenger's OTP, and collect cash at the drop.",
   },
 ];

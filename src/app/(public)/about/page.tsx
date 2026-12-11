@@ -17,15 +17,15 @@ const focusIcons = [Network, Truck, Store, Building2, Users];
 const pillars = [
   {
     title: "A nagar network, not a generic taxi layer",
-    body: "E-rickshaws move people across short, familiar routes. MTUK is shaped around that: quoted fares, neighbourhood pickup, and a fleet that actually belongs to the area.",
+    body: "E-rickshaws move people across short, familiar routes. MTUK is shaped around that: fixed fares, Sharing seats or a Private ride, neighbourhood pickup, and drivers from the area.",
   },
   {
     title: "Two products, one system",
-    body: "Passengers book in the mobile app. Partners apply on this website. Admins verify documents and watch live rides on the same desk. Every record sits in the same Supabase project the app already uses.",
+    body: "Passengers book in the MTUK Nagar Ride app. Drivers apply on this website and ride in the MTUK Captain app. Our team verifies every driver and watches live rides from one desk.",
   },
   {
     title: "Trust is a gate, not a badge",
-    body: "A service provider can sign in to the app after applying, but they cannot pick up rides until an administrator approves their documents. Verification is enforced on the ride accept path.",
+    body: "A driver can sign in after applying, but cannot take a single ride until our team has checked their identity and documents. Every ride also starts with the passenger's OTP.",
   },
 ];
 
@@ -123,16 +123,16 @@ export default function AboutPage() {
       </section>
 
       <div className="mt-8 rounded-[28px] bg-[#042D58] p-5 text-white sm:mt-12 sm:p-8">
-        <h2 className="text-xl font-extrabold sm:text-2xl">How the website talks to the app</h2>
+        <h2 className="text-xl font-extrabold sm:text-2xl">How a driver joins MTUK</h2>
         <ol className="mt-6 space-y-4 text-sm text-white/80 sm:text-base">
           <li>
-            <span className="font-semibold text-[#FFAA00]">1. Apply.</span> A partner submits profile and KYC here. That creates a pending application the admin desk can open.
+            <span className="font-semibold text-[#FFAA00]">1. Apply.</span> Fill in your details on the Become a partner page and take a live photo.
           </li>
           <li>
-            <span className="font-semibold text-[#FFAA00]">2. Verify.</span> An administrator checks licence, RC, photo and ID, then approves or rejects with a reason in the audit log.
+            <span className="font-semibold text-[#FFAA00]">2. Verify.</span> Our team checks your licence, vehicle papers, photo and ID, and tells you the result.
           </li>
           <li>
-            <span className="font-semibold text-[#FFAA00]">3. Drive.</span> The same email opens the driver side of the app. Only approved providers can accept a requested ride.
+            <span className="font-semibold text-[#FFAA00]">3. Drive.</span> Sign in to the MTUK Captain app with the same email, go online, and take Sharing and Private rides.
           </li>
         </ol>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">

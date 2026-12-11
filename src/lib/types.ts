@@ -55,6 +55,9 @@ export type Ride = {
   fare: number;
   distance_km: number;
   minutes: number;
+  // private: whole e-rickshaw. sharing: 1–2 seats, the driver may carry others (backend/sql/ride-sharing.sql).
+  ride_type: "private" | "sharing";
+  seats: number;
   status: RideStatus;
   created_at: string;
   accepted_at: string | null;
@@ -65,8 +68,14 @@ export type Ride = {
   updated_at: string;
 };
 
+export function rideTypeLabel(ride: Pick<Ride, "ride_type" | "seats">) {
+  if (ride.ride_type === "private") return "Private";
+  const seats = ride.seats ?? 1;
+  return `Sharing · ${seats} seat${seats === 1 ? "" : "s"}`;
+}
+
 export const rideColumns =
-  "id, passenger_id, passenger_name, passenger_phone, driver_id, driver_name, driver_phone, vehicle_number, vehicle_model, pickup, pickup_area, pickup_lat, pickup_lng, dropoff, drop_area, drop_lat, drop_lng, fare, distance_km, minutes, status, created_at, accepted_at, arrived_at, started_at, completed_at, cancelled_at, updated_at";
+  "id, passenger_id, passenger_name, passenger_phone, driver_id, driver_name, driver_phone, vehicle_number, vehicle_model, pickup, pickup_area, pickup_lat, pickup_lng, dropoff, drop_area, drop_lat, drop_lng, fare, distance_km, minutes, ride_type, seats, status, created_at, accepted_at, arrived_at, started_at, completed_at, cancelled_at, updated_at";
 
 export const passengerColumns = "id, name, phone, email, created_at, updated_at";
 

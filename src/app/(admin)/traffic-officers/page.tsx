@@ -18,7 +18,7 @@ export default async function TrafficOfficersPage() {
     <>
       <PageHeader
         title="Traffic police"
-        description="Read-only logins for traffic police. They sign in at /login and see only the live e-rickshaw map with driver photo, vehicle and licence details."
+        description="Logins for traffic police. They sign in at /login and see only the traffic map: live e-rickshaws, driver photo, vehicle and licence details, alerts (over speed, expired licence, no-entry zones, crowding) and the zones they manage."
         actions={
           <Link href="/traffic" className="text-sm font-medium text-primary hover:underline">
             Open traffic map
@@ -37,7 +37,8 @@ export default async function TrafficOfficersPage() {
       ) : null}
       <Notice tone="info" className="mb-6" title="What officers can and cannot see">
         They see online e-rickshaws, driver name, photo, mobile, vehicle and licence number. They cannot see Aadhaar, PAN, documents,
-        passengers, payments or this desk. Every driver they open is recorded in the audit log.
+        passengers, payments or this desk. Every driver they open is recorded in the audit log. They can also draw no-entry and
+        watch zones on the traffic map; every zone change is recorded in the audit log too.
       </Notice>
 
       <div className="grid gap-6 xl:grid-cols-3">

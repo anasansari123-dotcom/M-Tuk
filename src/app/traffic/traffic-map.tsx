@@ -11,8 +11,12 @@ import {
   useMapsLibrary,
 } from "@vis.gl/react-google-maps";
 import {
+  AlertTriangle,
   BadgeCheck,
+  Ban,
   Clock,
+  Download,
+  Gauge,
   Crosshair,
   Expand,
   Loader2,
@@ -24,12 +28,34 @@ import {
   RefreshCw,
   Search,
   ShieldAlert,
+  Users,
   X,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { env } from "@/lib/env";
 import { getBrowserClient } from "@/lib/supabase/browser";
 import { cn } from "@/lib/utils";
+import {
+  buildAlerts,
+  findCrowds,
+  isInsideZone,
+  isZoneActive,
+  SPEED_LIMIT_KMH,
+  toCsv,
+  type Severity,
+  type TrafficAlert,
+  type TrafficZone,
+} from "./traffic-insights";
+import {
+  CrowdMarker,
+  draftFromZone,
+  emptyDraft,
+  ZoneCircle,
+  ZoneEditor,
+  ZoneLabel,
+  ZoneList,
+  type ZoneDraft,
+} from "./traffic-zones";
 
 // Matches the driver app, which sends a fix about every 5 s while moving.
 const POLL_MS = 5_000;
@@ -56,7 +82,27 @@ type TrafficDriver = {
   updated_at: string | null;
   is_live: boolean;
   on_trip: boolean;
+  // From traffic_all_drivers_v3 (supabase/traffic-v3.sql); missing on older setups.
+  license_expiry?: string | null;
+  ride_type?: "private" | "sharing" | null;
+  passengers_on_board?: number;
+  open_trips?: number;
 };
+
+type SideTab = "drivers" | "alerts" | "zones";
+
+const severityStyle: Record<Severity, { badge: string; icon: string }> = {
+  high: { badge: "bg-red-100 text-red-700", icon: "text-red-600" },
+  medium: { badge: "bg-orange-100 text-orange-700", icon: "text-orange-500" },
+  low: { badge: "bg-amber-50 text-amber-800", icon: "text-amber-500" },
+};
+
+function tripLabel(driver: Pick<TrafficDriver, "ride_type" | "passengers_on_board" | "open_trips">) {
+  if (!driver.ride_type) return null;
+  const onBoard = driver.passengers_on_board ?? 0;
+  const kind = driver.ride_type === "private" ? "Private" : "Sharing";
+  return `${kind} · ${onBoard} on board${(driver.open_trips ?? 0) > 1 ? ` · ${driver.open_trips} bookings` : ""}`;
+}
 
 type DriverDetails = {
   provider_id: string;
@@ -456,12 +502,76 @@ export function TrafficMap({ isOfficer }: { isOfficer: boolean }) {
   const [locating, setLocating] = useState(false);
   const [searched, setSearched] = useState<{ point: Point; label: string } | null>(null);
   const onMapError = useCallback(() => setMapError(MAP_ERROR), []);
+  const [tab, setTab] = useState<SideTab>("drivers");
+  const [zones, setZones] = useState<TrafficZone[]>([]);
+  const [zonesAvailable, setZonesAvailable] = useState(true);
+  const [draft, setDraft] = useState<ZoneDraft | null>(null);
+  const [savingZone, setSavingZone] = useState(false);
+  const [zoneError, setZoneError] = useState<string | null>(null);
+
+  const loadZones = useCallback(async () => {
+    const { data, error: zonesError } = await getBrowserClient().from("traffic_zones").select("*").order("name");
+    if (zonesError) {
+      // 42P01 / PGRST205: table missing (traffic-v3.sql not run yet).
+      if (zonesError.code === "42P01" || zonesError.code === "PGRST205") setZonesAvailable(false);
+      return;
+    }
+    setZonesAvailable(true);
+    setZones((data ?? []) as TrafficZone[]);
+  }, []);
+
+  useEffect(() => {
+    const first = setTimeout(() => void loadZones(), 0);
+    const timer = setInterval(() => void loadZones(), 60_000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+    };
+  }, [loadZones]);
+
+  const saveZone = useCallback(async () => {
+    if (!draft?.center) return;
+    setSavingZone(true);
+    setZoneError(null);
+    const { error: saveError } = await getBrowserClient().rpc("traffic_save_zone", {
+      p_id: draft.id,
+      p_name: draft.name,
+      p_kind: draft.kind,
+      p_lat: draft.center.lat,
+      p_lng: draft.center.lng,
+      p_radius_m: draft.radius_m,
+      p_active_from: draft.allDay ? null : draft.from,
+      p_active_to: draft.allDay ? null : draft.to,
+      p_note: draft.note,
+    });
+    setSavingZone(false);
+    if (saveError) {
+      setZoneError(saveError.message || "Could not save the zone. Try again.");
+      return;
+    }
+    setDraft(null);
+    await loadZones();
+  }, [draft, loadZones]);
+
+  const deleteZone = useCallback(
+    async (zone: TrafficZone) => {
+      const { error: deleteError } = await getBrowserClient().rpc("traffic_delete_zone", { p_id: zone.id });
+      if (deleteError) {
+        setZoneError(deleteError.message || "Could not delete the zone.");
+        return;
+      }
+      await loadZones();
+    },
+    [loadZones],
+  );
   const requestId = useRef(0);
 
   const load = useCallback(async () => {
     setSyncing(true);
     const supabase = getBrowserClient();
-    const all = await supabase.rpc("traffic_all_drivers");
+    const v3 = await supabase.rpc("traffic_all_drivers_v3");
+    const v3Missing = Boolean(v3.error && (v3.error.code === "PGRST202" || v3.error.message.includes("traffic_all_drivers_v3")));
+    const all = v3Missing ? await supabase.rpc("traffic_all_drivers") : v3;
     let rows: TrafficDriver[] | null = null;
     let failure = all.error;
 
@@ -479,7 +589,11 @@ export function TrafficMap({ isOfficer }: { isOfficer: boolean }) {
         }));
       }
     } else if (!all.error) {
-      setSetupNote(null);
+      setSetupNote(
+        v3Missing
+          ? "Alerts for licence expiry and passengers on board need supabase/traffic-v3.sql. Run it in Supabase."
+          : null,
+      );
       rows = (all.data ?? []) as TrafficDriver[];
     }
 
@@ -494,7 +608,8 @@ export function TrafficMap({ isOfficer }: { isOfficer: boolean }) {
       return;
     }
     setError(null);
-    setDrivers(rows);
+    // Accounts still waiting for verification are not on the road yet: keep them off the traffic desk.
+    setDrivers(rows.filter((row) => row.verification_status !== "pending"));
     setLastSync(Date.now());
   }, []);
 
@@ -602,6 +717,23 @@ export function TrafficMap({ isOfficer }: { isOfficer: boolean }) {
     };
   }, [drivers]);
 
+  const alerts = useMemo(() => buildAlerts(drivers, zones, now), [drivers, zones, now]);
+  const crowds = useMemo(() => findCrowds(drivers), [drivers]);
+  const alertsByDriver = useMemo(() => {
+    const byDriver: Record<string, TrafficAlert[]> = {};
+    for (const alert of alerts) {
+      if (!alert.providerId) continue;
+      (byDriver[alert.providerId] ??= []).push(alert);
+    }
+    return { get: (id: string): TrafficAlert[] | undefined => byDriver[id] };
+  }, [alerts]);
+  const highAlerts = alerts.filter((alert) => alert.severity === "high").length;
+  const insideCount = useCallback(
+    (zone: TrafficZone) =>
+      drivers.filter((driver) => driver.is_live && hasPosition(driver) && isInsideZone({ lat: driver.lat, lng: driver.lng }, zone)).length,
+    [drivers],
+  );
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase().replace(/\s+/g, "");
     return drivers.filter((driver) => {
@@ -615,6 +747,42 @@ export function TrafficMap({ isOfficer }: { isOfficer: boolean }) {
       );
     });
   }, [drivers, filter, query]);
+
+  const openAlert = useCallback((alert: TrafficAlert) => {
+    const driver = alert.providerId ? drivers.find((item) => item.provider_id === alert.providerId) : undefined;
+    if (driver) {
+      void openDriver(driver);
+    } else if (alert.point) {
+      setPanTarget({ point: alert.point, zoom: 17, at: Date.now() });
+    }
+  }, [drivers, openDriver]);
+
+  const exportCsv = useCallback(() => {
+    const csv = toCsv(
+      filtered.map((driver) => ({
+        Vehicle: driver.vehicle_number,
+        Driver: driver.name,
+        Mobile: driver.phone,
+        Status: statusOf(driver).label,
+        Verification: driver.verification_status,
+        "Licence valid till": driver.license_expiry ?? "",
+        Trip: tripLabel(driver) ?? "",
+        "Speed km/h": driver.is_live && driver.speed !== null && driver.speed >= 0 ? Math.round(driver.speed * 3.6) : "",
+        Latitude: driver.lat?.toFixed(5) ?? "",
+        Longitude: driver.lng?.toFixed(5) ?? "",
+        "Last update": driver.updated_at ? new Date(driver.updated_at).toLocaleString("en-IN") : "",
+        Alerts: (alertsByDriver.get(driver.provider_id) ?? []).map((alert) => alert.title).join("; "),
+      })),
+    );
+    if (!csv) return;
+    const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `mtuk-e-rickshaws-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }, [alertsByDriver, filtered]);
 
   const onMap = useMemo(() => filtered.filter(hasPosition), [filtered]);
   const livePoints = useMemo(
@@ -631,6 +799,7 @@ export function TrafficMap({ isOfficer }: { isOfficer: boolean }) {
     { label: "Online now", value: counts.live, tone: "text-foreground" },
     { label: "Available", value: counts.available, tone: "text-[#00A84F]" },
     { label: "On a trip", value: counts.onTrip, tone: "text-[#079BE5]" },
+    { label: "Alerts", value: alerts.length, tone: highAlerts > 0 ? "text-red-600" : "text-foreground" },
   ];
 
   const filters: { value: Filter; label: string; count: number }[] = [
@@ -642,9 +811,15 @@ export function TrafficMap({ isOfficer }: { isOfficer: boolean }) {
   return (
     <div className="grid gap-3 lg:grid-cols-[1fr_400px]">
       <div className="min-w-0 space-y-3">
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
           {stats.map((stat) => (
-            <div key={stat.label} className="rounded-xl border bg-card px-3 py-2.5">
+            <div
+              key={stat.label}
+              className={cn(
+                "rounded-xl border bg-card px-3 py-2.5",
+                stat.label === "Alerts" && highAlerts > 0 && "border-red-300 bg-red-50",
+              )}
+            >
               <p className="text-xs text-muted-foreground">{stat.label}</p>
               <p className={cn("text-2xl font-extrabold tabular-nums", stat.tone)}>{loaded ? stat.value : "–"}</p>
             </div>
@@ -668,6 +843,9 @@ export function TrafficMap({ isOfficer }: { isOfficer: boolean }) {
           <span className="inline-flex items-center gap-1"><span className="size-2.5 rounded-full bg-[#00A84F]" aria-hidden /> Available</span>
           <span className="inline-flex items-center gap-1"><span className="size-2.5 rounded-full bg-[#079BE5]" aria-hidden /> On a trip</span>
           <span className="inline-flex items-center gap-1"><span className="size-2.5 rounded-full bg-slate-400" aria-hidden /> Offline (last seen)</span>
+          <span className="inline-flex items-center gap-1"><span className="size-2.5 rounded-full border-2 border-red-600" aria-hidden /> No-entry zone</span>
+          <span className="inline-flex items-center gap-1"><span className="size-2.5 rounded-full bg-orange-500" aria-hidden /> Crowding</span>
+          <span className="inline-flex items-center gap-1"><Gauge className="size-3.5" aria-hidden /> Limit {SPEED_LIMIT_KMH} km/h</span>
         </div>
 
         {error ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{error}</p> : null}
@@ -687,8 +865,55 @@ export function TrafficMap({ isOfficer }: { isOfficer: boolean }) {
                 mapTypeControl={false}
                 fullscreenControl
                 className="h-full w-full"
-                onClick={close}
+                onClick={(event) => {
+                  const point = event.detail.latLng;
+                  if (draft && point) {
+                    setDraft({ ...draft, center: { lat: point.lat, lng: point.lng } });
+                    return;
+                  }
+                  close();
+                }}
+                draggableCursor={draft ? "crosshair" : undefined}
               >
+                {zones
+                  .filter((zone) => zone.id !== draft?.id)
+                  .map((zone) => (
+                    <ZoneCircle
+                      key={zone.id}
+                      zone={zone}
+                      now={now}
+                      onClick={() => {
+                        setTab("zones");
+                        setPanTarget({ point: { lat: zone.lat, lng: zone.lng }, zoom: 15, at: Date.now() });
+                      }}
+                    />
+                  ))}
+                {zones
+                  .filter((zone) => zone.id !== draft?.id)
+                  .map((zone) => (
+                    <ZoneLabel key={`label-${zone.id}`} zone={zone} now={now} />
+                  ))}
+                {draft?.center ? (
+                  <ZoneCircle
+                    zone={{
+                      lat: draft.center.lat,
+                      lng: draft.center.lng,
+                      radius_m: draft.radius_m,
+                      kind: draft.kind,
+                      active_from: null,
+                      active_to: null,
+                    }}
+                    now={now}
+                    selected
+                  />
+                ) : null}
+                {crowds.map((crowd) => (
+                  <CrowdMarker
+                    key={crowd.id}
+                    crowd={crowd}
+                    onClick={() => setPanTarget({ point: crowd.point, zoom: 18, at: Date.now() })}
+                  />
+                ))}
                 <FitOnce points={livePoints} />
                 <PanTo target={panTarget} />
                 {onMap.map((driver) => (
@@ -805,6 +1030,24 @@ export function TrafficMap({ isOfficer }: { isOfficer: boolean }) {
                   </div>
                 </div>
 
+                {(alertsByDriver.get(details.provider_id) ?? []).length > 0 ? (
+                  <ul className="space-y-1.5">
+                    {(alertsByDriver.get(details.provider_id) ?? []).map((alert) => (
+                      <li key={alert.id} className={cn("flex items-start gap-2 rounded-lg px-3 py-2 text-sm font-semibold", severityStyle[alert.severity].badge)}>
+                        <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+                        {alert.title}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+
+                {selectedDriver && tripLabel(selectedDriver) ? (
+                  <p className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm font-medium">
+                    <Users className="size-4 text-muted-foreground" aria-hidden />
+                    {tripLabel(selectedDriver)}
+                  </p>
+                ) : null}
+
                 {details.ride ? (
                   <div className="rounded-lg border border-[#079BE5]/30 bg-[#079BE5]/5 p-3 text-sm">
                     <p className="text-xs font-semibold text-[#079BE5] uppercase">On a trip · {details.ride.status}</p>
@@ -865,7 +1108,113 @@ export function TrafficMap({ isOfficer }: { isOfficer: boolean }) {
           </section>
         ) : null}
 
-        <section className="overflow-hidden rounded-xl border bg-card">
+        <div className="flex gap-1 rounded-xl border bg-card p-1" role="tablist" aria-label="Traffic panel">
+          {(
+            [
+              { value: "drivers", label: "E-rickshaws", count: counts.total },
+              { value: "alerts", label: "Alerts", count: alerts.length },
+              { value: "zones", label: "Zones", count: zones.length },
+            ] as const
+          ).map((item) => (
+            <button
+              key={item.value}
+              type="button"
+              role="tab"
+              aria-selected={tab === item.value}
+              onClick={() => setTab(item.value)}
+              className={cn(
+                "flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm font-semibold",
+                tab === item.value ? "bg-[#042D58] text-white" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              )}
+            >
+              {item.label}
+              <span
+                className={cn(
+                  "rounded-full px-1.5 text-xs tabular-nums",
+                  item.value === "alerts" && highAlerts > 0 ? "bg-red-600 text-white" : tab === item.value ? "bg-white/20" : "bg-muted",
+                )}
+              >
+                {loaded ? item.count : "–"}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        {tab === "alerts" ? (
+          <section className="overflow-hidden rounded-xl border bg-card">
+            {alerts.length === 0 ? (
+              <p className="px-4 py-8 text-center text-sm text-muted-foreground">
+                {loaded ? "All clear. No over speed, expired licence, no-entry or crowding right now." : "Loading…"}
+              </p>
+            ) : (
+              <ul className="max-h-[60dvh] divide-y overflow-y-auto">
+                {alerts.map((alert) => (
+                  <li key={alert.id}>
+                    <button type="button" onClick={() => openAlert(alert)} className="flex w-full items-start gap-3 px-4 py-2.5 text-left hover:bg-muted">
+                      {alert.kind === "no_entry" ? (
+                        <Ban className={cn("mt-0.5 size-4 shrink-0", severityStyle[alert.severity].icon)} aria-hidden />
+                      ) : alert.kind === "speed" ? (
+                        <Gauge className={cn("mt-0.5 size-4 shrink-0", severityStyle[alert.severity].icon)} aria-hidden />
+                      ) : alert.kind === "crowding" ? (
+                        <Users className={cn("mt-0.5 size-4 shrink-0", severityStyle[alert.severity].icon)} aria-hidden />
+                      ) : (
+                        <AlertTriangle className={cn("mt-0.5 size-4 shrink-0", severityStyle[alert.severity].icon)} aria-hidden />
+                      )}
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold">{alert.title}</span>
+                        <span className="block truncate text-xs text-muted-foreground">{alert.detail}</span>
+                      </span>
+                      <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase", severityStyle[alert.severity].badge)}>
+                        {alert.severity}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ) : null}
+
+        {tab === "zones" ? (
+          <section className="overflow-hidden rounded-xl border bg-card">
+            {draft ? (
+              <ZoneEditor
+                draft={draft}
+                onChange={setDraft}
+                onSave={() => void saveZone()}
+                onCancel={() => {
+                  setDraft(null);
+                  setZoneError(null);
+                }}
+                saving={savingZone}
+                error={zoneError}
+              />
+            ) : (
+              <>
+                {zoneError ? <p role="alert" className="px-3 pt-3 text-xs text-destructive">{zoneError}</p> : null}
+                <ZoneList
+                  zones={zones}
+                  now={now}
+                  available={zonesAvailable}
+                  insideCount={insideCount}
+                  onAdd={() => {
+                    setZoneError(null);
+                    setDraft(emptyDraft());
+                  }}
+                  onEdit={(zone) => {
+                    setZoneError(null);
+                    setDraft(draftFromZone(zone));
+                    setPanTarget({ point: { lat: zone.lat, lng: zone.lng }, zoom: 15, at: Date.now() });
+                  }}
+                  onDelete={deleteZone}
+                  onFocus={(zone) => setPanTarget({ point: { lat: zone.lat, lng: zone.lng }, zoom: 15, at: Date.now() })}
+                />
+              </>
+            )}
+          </section>
+        ) : null}
+
+        <section className={cn("overflow-hidden rounded-xl border bg-card", tab !== "drivers" && "hidden")}>
           <div className="space-y-2 border-b p-3">
             <label htmlFor="traffic-search" className="sr-only">Search by vehicle number, name or mobile</label>
             <div className="relative">
@@ -896,6 +1245,14 @@ export function TrafficMap({ isOfficer }: { isOfficer: boolean }) {
                 </button>
               ))}
             </div>
+            <button
+              type="button"
+              onClick={exportCsv}
+              disabled={filtered.length === 0}
+              className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border text-xs font-semibold hover:bg-muted disabled:opacity-50"
+            >
+              <Download className="size-3.5" aria-hidden /> Export this list (CSV)
+            </button>
           </div>
           {filtered.length === 0 ? (
             <p className="px-4 py-8 text-center text-sm text-muted-foreground">
@@ -929,8 +1286,23 @@ export function TrafficMap({ isOfficer }: { isOfficer: boolean }) {
                             <span className="rounded bg-destructive/10 px-1 text-[10px] font-semibold text-destructive uppercase">{driver.verification_status}</span>
                           ) : null}
                         </span>
-                        <span className="block truncate text-xs text-muted-foreground">{driver.name}</span>
+                        <span className="block truncate text-xs text-muted-foreground">
+                          {driver.name}
+                          {driver.is_live && tripLabel(driver) ? ` · ${tripLabel(driver)}` : ""}
+                        </span>
                       </span>
+                      {(alertsByDriver.get(driver.provider_id) ?? []).length > 0 ? (
+                        <span
+                          className={cn(
+                            "inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold",
+                            severityStyle[(alertsByDriver.get(driver.provider_id) ?? [])[0].severity].badge,
+                          )}
+                          title={(alertsByDriver.get(driver.provider_id) ?? []).map((alert) => alert.title).join("\n")}
+                        >
+                          <AlertTriangle className="size-3" aria-hidden />
+                          {(alertsByDriver.get(driver.provider_id) ?? []).length}
+                        </span>
+                      ) : null}
                       <span className="shrink-0 text-right text-xs text-muted-foreground">
                         <span className="block font-medium text-foreground">{status.label}</span>
                         {hasPosition(driver) ? timeAgo(driver.updated_at, now) : "No location yet"}

@@ -1,51 +1,81 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, MapPin, ShieldCheck, Smartphone, Wallet } from "lucide-react";
-import { brand, members, partnerSteps, team } from "@/lib/site";
+import {
+  ArrowRight,
+  BadgeCheck,
+  ChevronDown,
+  Clock,
+  KeyRound,
+  Lock,
+  MapPin,
+  Navigation,
+  Phone,
+  Radar,
+  ShieldCheck,
+  Smartphone,
+  Users,
+  Wallet,
+} from "lucide-react";
+import { FareCalculator } from "@/components/site/fare-calculator";
+import { AppBadge } from "@/components/site/app-badge";
+import { fareSlabs, PRIVATE_FARE_MULTIPLIER, rupees } from "@/lib/fares";
+import { brand, faqs, members, partnerSteps, rideSteps, rideTypes, safety, team } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = {
   ...pageMetadata({
     title: `${brand.name} · ${brand.tagline}`,
-    description: `Book a nearby e-rickshaw with ${brand.name}. See the fare before you ride, track the trip live and ride with verified local drivers. First ride free.`,
+    description: `Book a nearby e-rickshaw with ${brand.name}. Sharing from ${rupees(fareSlabs.shortFare)} a seat or a Private ride for the whole e-rickshaw. See the fare before you ride, share an OTP, track live and pay cash.`,
     path: "/",
-    keywords: ["e-rickshaw booking app", "book e-rickshaw near me", "MTUK app download"],
+    keywords: ["e-rickshaw booking app", "book e-rickshaw near me", "shared e-rickshaw", "private e-rickshaw", "MTUK app download"],
   }),
   title: { absolute: `${brand.name} · ${brand.tagline} | E-Rickshaw Booking App` },
 };
 
-const stats = [
-  { value: "Live", label: "Ride tracking" },
-  { value: "Free", label: "First ride" },
-  { value: "KYC", label: "Before pickup" },
-  { value: "1", label: "App + website" },
+const highlights = [
+  { icon: Wallet, value: `${rupees(fareSlabs.shortFare)}`, label: "Sharing seat, up to 3 km" },
+  { icon: KeyRound, value: "OTP", label: "On every ride" },
+  { icon: Radar, value: "Live", label: "Driver tracking" },
+  { icon: Clock, value: "Daily", label: "6 AM – 11 PM" },
 ];
 
-const forWhom = [
-  {
-    title: "Passengers",
-    body: "Book a nearby e-rickshaw in the app, see the fare before you confirm, and follow the trip live.",
-    points: ["Transparent quoted fare", "Live status from pickup to drop", "Cash at destination"],
-    href: "/about",
-    cta: "How rides work",
-    accent: "from-[#063F78] to-[#079BE5]",
-  },
-  {
-    title: "Service providers",
-    body: "Apply here with your documents. After admin verification you sign in to the same app and pick up nagar rides.",
-    points: ["Website KYC, app pickup", "Go online only when approved", "Earnings stay on your trips"],
-    href: "/partner",
-    cta: "Become a partner",
-    accent: "from-[#00A84F] to-[#063F78]",
-  },
-];
+const stepIcons = [MapPin, Users, KeyRound, Wallet];
+const safetyIcons = [ShieldCheck, KeyRound, Navigation, Radar];
+
+function faqJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  };
+}
+
+function SectionTitle({ eyebrow, title, body }: { eyebrow: string; title: string; body?: string }) {
+  return (
+    <div className="max-w-2xl">
+      <p className="text-xs font-semibold tracking-[0.2em] text-[#00A84F] uppercase">{eyebrow}</p>
+      <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#042D58] sm:text-4xl">{title}</h2>
+      {body ? <p className="mt-3 text-base leading-7 text-[#71869A]">{body}</p> : null}
+    </div>
+  );
+}
 
 export default function LandingPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        // Static, site-owned data: escape "<" so the JSON can never close the script tag.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd()).replace(/</g, "\\u003c") }}
+      />
+
+      {/* Hero: passengers first, partners one click away. */}
       <section className="relative isolate overflow-hidden bg-[#042D58] text-white">
-        {/* Background photo: e-rickshaws sit on the right, the copy reads on a navy fade on the left. */}
         <Image
           src={brand.heroImage}
           alt=""
@@ -66,27 +96,32 @@ export default function LandingPage() {
             <h1 className="text-[2rem] leading-[1.1] font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
               {brand.tagline}
             </h1>
-            <p className="mt-4 max-w-xl text-base leading-7 text-white/75 sm:mt-5 sm:text-lg">{brand.description}</p>
-            <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row">
+            <p className="mt-4 max-w-xl text-base leading-7 text-white/80 sm:mt-5 sm:text-lg">
+              Book a verified e-rickshaw in your nagar. Share a seat from {rupees(fareSlabs.shortFare)} or take the whole
+              ride Private. See the fare first, track the driver live, pay cash at the drop.
+            </p>
+            <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:items-center">
+              <AppBadge href={brand.passengerAppUrl} label="MTUK Nagar Ride" />
               <Link
-                href="/partner"
-                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#00A84F] px-6 font-semibold text-white shadow-[0_12px_30px_rgba(0,168,79,0.35)] hover:bg-[#059669] sm:w-auto"
+                href="#fares"
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-white/25 px-6 font-semibold text-white hover:bg-white/10 sm:w-auto"
               >
-                Become a partner
+                Check your fare
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
-              <Link
-                href="/about"
-                className="inline-flex h-12 w-full items-center justify-center rounded-2xl border border-white/20 px-6 font-semibold text-white hover:bg-white/10 sm:w-auto"
-              >
-                About MTUK
-              </Link>
             </div>
+            <p className="mt-4 text-sm text-white/70">
+              Drive an e-rickshaw?{" "}
+              <Link href="/partner" className="font-semibold text-[#FFAA00] underline-offset-4 hover:underline">
+                Become a partner
+              </Link>
+            </p>
             <div className="mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3 lg:mt-10">
-              {stats.map((stat) => (
-                <div key={stat.label} className="rounded-2xl border border-white/15 bg-white/10 p-3.5 backdrop-blur sm:p-4">
-                  <p className="text-lg font-extrabold sm:text-xl">{stat.value}</p>
-                  <p className="mt-0.5 text-xs text-white/70">{stat.label}</p>
+              {highlights.map((item) => (
+                <div key={item.label} className="rounded-2xl border border-white/15 bg-white/10 p-3.5 backdrop-blur sm:p-4">
+                  <item.icon className="size-4 text-[#FFAA00]" aria-hidden />
+                  <p className="mt-1.5 text-lg font-extrabold sm:text-xl">{item.value}</p>
+                  <p className="mt-0.5 text-xs text-white/70">{item.label}</p>
                 </div>
               ))}
             </div>
@@ -94,115 +129,231 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-        <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
-          {forWhom.map((card) => (
-            <article key={card.title} className="overflow-hidden rounded-3xl bg-white shadow-[0_16px_50px_rgba(6,63,120,0.08)]">
-              <div className={`h-2 bg-linear-to-r ${card.accent}`} />
-              <div className="p-5 sm:p-8">
-                <h2 className="text-xl font-extrabold text-[#042D58] sm:text-2xl">{card.title}</h2>
-                <p className="mt-3 text-sm leading-6 text-[#71869A] sm:text-base">{card.body}</p>
-                <ul className="mt-5 space-y-2 sm:mt-6">
-                  {card.points.map((point) => (
-                    <li key={point} className="flex items-start gap-2 text-sm text-[#34516B]">
-                      <BadgeCheck className="mt-0.5 size-4 shrink-0 text-[#00A84F]" aria-hidden />
-                      {point}
-                    </li>
-                  ))}
+      {/* How a ride works */}
+      <section id="how-it-works" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-12 sm:px-6 sm:py-16">
+        <SectionTitle eyebrow="How it works" title="Your ride in four simple steps" />
+        <ol className="mt-8 grid gap-3 sm:mt-10 sm:gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {rideSteps.map((item, index) => {
+            const Icon = stepIcons[index] ?? MapPin;
+            return (
+              <li key={item.title} className="relative rounded-3xl bg-white p-5 shadow-[0_12px_40px_rgba(6,63,120,0.06)]">
+                <div className="flex items-center gap-3">
+                  <span className="grid size-11 place-items-center rounded-2xl bg-[#E7F8EE] text-[#00A84F]">
+                    <Icon className="size-5" aria-hidden />
+                  </span>
+                  <span className="text-sm font-extrabold text-[#FFAA00]">Step {index + 1}</span>
+                </div>
+                <h3 className="mt-4 font-bold text-[#042D58]">{item.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-[#71869A]">{item.body}</p>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      {/* Sharing vs Private + fare calculator */}
+      <section id="fares" className="scroll-mt-20 bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+          <SectionTitle
+            eyebrow="Ride types & fares"
+            title="Share and save, or ride Private"
+            body="Both prices are shown before you book. The fare is fixed at booking: no surge, no meter, no bargaining."
+          />
+          <div className="mt-8 grid gap-6 sm:mt-10 lg:grid-cols-[1fr_1.1fr] lg:items-start">
+            <div className="grid gap-4">
+              {rideTypes.map((type) => {
+                const sharing = type.id === "sharing";
+                return (
+                  <article
+                    key={type.id}
+                    className={`rounded-3xl border-2 p-5 sm:p-6 ${sharing ? "border-[#00A84F] bg-[#F3FCF6]" : "border-[#063F78] bg-[#F4F9FE]"}`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={`grid size-11 place-items-center rounded-2xl text-white ${sharing ? "bg-[#00A84F]" : "bg-[#063F78]"}`}
+                        >
+                          {sharing ? <Users className="size-5" aria-hidden /> : <Lock className="size-5" aria-hidden />}
+                        </span>
+                        <div>
+                          <h3 className="text-xl font-extrabold text-[#042D58]">{type.title}</h3>
+                          <p className="text-sm text-[#71869A]">{type.tagline}</p>
+                        </div>
+                      </div>
+                      <p className="text-right">
+                        <span className="block text-xs text-[#71869A]">from</span>
+                        <span className="text-2xl font-extrabold text-[#042D58]">
+                          {rupees(sharing ? fareSlabs.shortFare : fareSlabs.shortFare * PRIVATE_FARE_MULTIPLIER)}
+                        </span>
+                      </p>
+                    </div>
+                    <ul className="mt-4 space-y-2">
+                      {type.points.map((point) => (
+                        <li key={point} className="flex items-start gap-2 text-sm text-[#34516B]">
+                          <BadgeCheck className={`mt-0.5 size-4 shrink-0 ${sharing ? "text-[#00A84F]" : "text-[#063F78]"}`} aria-hidden />
+                          {point}
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-4 rounded-xl bg-white/80 px-3 py-2 text-sm text-[#34516B]">
+                      <span className="font-semibold text-[#042D58]">Best for: </span>
+                      {type.bestFor}
+                    </p>
+                  </article>
+                );
+              })}
+              <div className="rounded-2xl border border-[#DCE7F0] bg-[#F4F8FC] p-4 text-sm text-[#34516B]">
+                <p className="font-semibold text-[#042D58]">Sharing seat fare</p>
+                <ul className="mt-2 grid gap-1 sm:grid-cols-3">
+                  <li>Up to {fareSlabs.shortKm} km: {rupees(fareSlabs.shortFare)}</li>
+                  <li>Up to {fareSlabs.midKm} km: {rupees(fareSlabs.midFare)}</li>
+                  <li>After that: +{rupees(fareSlabs.extraPerKm)}/km</li>
                 </ul>
-                <Link href={card.href} className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#00A84F] sm:mt-8">
-                  {card.cta}
-                  <ArrowRight className="size-4" aria-hidden />
-                </Link>
+                <p className="mt-2 text-xs text-[#71869A]">Private = {PRIVATE_FARE_MULTIPLIER} × the seat fare.</p>
               </div>
-            </article>
-          ))}
+            </div>
+            <FareCalculator />
+          </div>
         </div>
       </section>
 
+      {/* Safety */}
+      <section id="safety" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-12 sm:px-6 sm:py-16">
+        <SectionTitle
+          eyebrow="Safety"
+          title="Safe for every rider, every time"
+          body="Whether you share or ride private, the same checks protect every trip."
+        />
+        <div className="mt-8 grid gap-3 sm:mt-10 sm:gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {safety.map((item, index) => {
+            const Icon = safetyIcons[index] ?? ShieldCheck;
+            return (
+              <div key={item.title} className="rounded-3xl bg-white p-5 shadow-[0_12px_40px_rgba(6,63,120,0.06)]">
+                <span className="grid size-11 place-items-center rounded-2xl bg-[#E7F5FD] text-[#063F78]">
+                  <Icon className="size-5" aria-hidden />
+                </span>
+                <h3 className="mt-4 font-bold text-[#042D58]">{item.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-[#71869A]">{item.body}</p>
+              </div>
+            );
+          })}
+        </div>
+        <div className="mt-4 flex flex-col gap-3 rounded-3xl bg-[#042D58] p-5 text-white sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <p className="text-sm text-white/85 sm:text-base">
+            Need help during a ride? Our team is available {brand.hours.split(" · ")[0]}.
+          </p>
+          <a
+            href={`tel:${brand.phoneIntl}`}
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-2xl bg-white px-5 font-semibold text-[#042D58] hover:bg-white/90"
+          >
+            <Phone className="size-4" aria-hidden />
+            Call +91 {brand.phone}
+          </a>
+        </div>
+      </section>
+
+      {/* Partners */}
       <section className="bg-white">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-          <p className="text-xs font-semibold tracking-[0.2em] text-[#00A84F] uppercase">For partners</p>
-          <h2 className="mt-2 max-w-2xl text-2xl font-extrabold tracking-tight text-[#042D58] sm:text-3xl">
-            Documents on the website. Rides in the app.
-          </h2>
-          <div className="mt-8 grid gap-3 sm:mt-10 sm:gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <SectionTitle
+            eyebrow="For e-rickshaw drivers"
+            title="Earn more with Sharing and Private rides"
+            body="Fill empty seats with Sharing passengers going your way, or take a Private ride that pays 4 times a seat. Apply on this website; ride in the MTUK Captain app."
+          />
+          <ol className="mt-8 grid gap-3 sm:mt-10 sm:gap-4 md:grid-cols-2 lg:grid-cols-4">
             {partnerSteps.map((item) => (
-              <div key={item.step} className="rounded-3xl border border-[#DCE7F0] bg-[#F4F8FC] p-4 sm:p-5">
+              <li key={item.step} className="rounded-3xl border border-[#DCE7F0] bg-[#F4F8FC] p-4 sm:p-5">
                 <p className="text-sm font-extrabold text-[#FFAA00]">{item.step}</p>
                 <h3 className="mt-2 font-bold text-[#042D58]">{item.title}</h3>
                 <p className="mt-2 text-sm leading-6 text-[#71869A]">{item.body}</p>
-              </div>
+              </li>
             ))}
+          </ol>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Link
+              href="/partner"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#00A84F] px-6 font-semibold text-white shadow-[0_12px_30px_rgba(0,168,79,0.25)] hover:bg-[#059669]"
+            >
+              Start partner application
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+            <AppBadge href={brand.captainAppUrl} label="MTUK Captain" tone="light" />
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-        <p className="text-xs font-semibold tracking-[0.2em] text-[#00A84F] uppercase">Our team</p>
-        <h2 className="mt-2 text-2xl font-extrabold text-[#042D58] sm:text-3xl">The people behind MTUK</h2>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[
-            ...team.map((p) => ({ slug: p.slug, name: p.name, title: p.title, photo: p.photo })),
-            ...members.map((m) => ({ slug: m.slug, name: m.name, title: m.role, photo: m.photo })),
-          ].map((person) => (
-            <Link
-              key={person.slug}
-              href={`/team#${person.slug}`}
-              className="flex items-center gap-4 rounded-3xl bg-white p-5 shadow-[0_12px_40px_rgba(6,63,120,0.06)] transition hover:shadow-[0_12px_40px_rgba(6,63,120,0.12)]"
-            >
-              <Image
-                src={person.photo}
-                alt={`Portrait of ${person.name}`}
-                width={64}
-                height={64}
-                className="size-16 shrink-0 rounded-2xl object-cover object-top"
-              />
-              <span className="min-w-0">
-                <span className="block text-lg font-bold text-[#042D58]">{person.name}</span>
-                <span className="block text-sm font-semibold text-[#B08A3E]">{person.title}</span>
-              </span>
-            </Link>
+      {/* FAQ */}
+      <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-4 py-12 sm:px-6 sm:py-16">
+        <SectionTitle eyebrow="FAQ" title="Questions people ask" />
+        <div className="mt-8 divide-y divide-[#DCE7F0] overflow-hidden rounded-3xl bg-white shadow-[0_12px_40px_rgba(6,63,120,0.06)]">
+          {faqs.map((item) => (
+            <details key={item.q} className="group">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold text-[#042D58] hover:bg-[#F4F8FC] [&::-webkit-details-marker]:hidden">
+                {item.q}
+                <ChevronDown className="size-5 shrink-0 text-[#71869A] transition-transform group-open:rotate-180" aria-hidden />
+              </summary>
+              <p className="px-5 pb-5 text-sm leading-6 text-[#34516B]">{item.a}</p>
+            </details>
           ))}
         </div>
-        <Link href="/team" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#00A84F]">
-          Meet the team
-          <ArrowRight className="size-4" aria-hidden />
-        </Link>
+        <p className="mt-5 text-center text-sm text-[#71869A]">
+          Still have a question?{" "}
+          <Link href="/contact" className="font-semibold text-[#00A84F] hover:underline">
+            Contact us
+          </Link>
+        </p>
       </section>
 
-      <section className="mx-auto grid max-w-6xl gap-4 px-4 pb-12 sm:gap-6 sm:px-6 sm:pb-16 md:grid-cols-3">
-        {[
-          { icon: ShieldCheck, title: "Verified fleet", body: "Admin approves licence, RC and ID before a partner can accept a request." },
-          { icon: Smartphone, title: "One login", body: "The email you use here is the same account that opens the driver side of the app." },
-          { icon: MapPin, title: "Nagar routes", body: "Short trips, known stands, live status. Built for the neighbourhood, not the highway." },
-        ].map((item) => (
-          <div key={item.title} className="rounded-3xl bg-white p-5 shadow-[0_12px_40px_rgba(6,63,120,0.06)] sm:p-6">
-            <span className="grid size-11 place-items-center rounded-2xl bg-[#E7F8EE] text-[#00A84F]">
-              <item.icon className="size-5" aria-hidden />
-            </span>
-            <h3 className="mt-4 text-lg font-bold text-[#042D58]">{item.title}</h3>
-            <p className="mt-2 text-sm leading-6 text-[#71869A]">{item.body}</p>
+      {/* Team (compact) */}
+      <section className="bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+          <SectionTitle eyebrow="Our team" title="The people behind MTUK" />
+          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              ...team.map((p) => ({ slug: p.slug, name: p.name, title: p.title, photo: p.photo })),
+              ...members.map((m) => ({ slug: m.slug, name: m.name, title: m.role, photo: m.photo })),
+            ].map((person) => (
+              <Link
+                key={person.slug}
+                href={`/team#${person.slug}`}
+                className="flex items-center gap-4 rounded-3xl border border-[#DCE7F0] p-4 transition hover:border-[#00A84F]/40 hover:shadow-[0_12px_40px_rgba(6,63,120,0.08)]"
+              >
+                <Image
+                  src={person.photo}
+                  alt={`Portrait of ${person.name}`}
+                  width={56}
+                  height={56}
+                  className="size-14 shrink-0 rounded-2xl object-cover object-top"
+                />
+                <span className="min-w-0">
+                  <span className="block font-bold text-[#042D58]">{person.name}</span>
+                  <span className="block text-sm font-semibold text-[#B08A3E]">{person.title}</span>
+                </span>
+              </Link>
+            ))}
           </div>
-        ))}
+          <Link href="/team" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#00A84F]">
+            Meet the team
+            <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        </div>
       </section>
 
-      <section className="px-4 pb-12 sm:px-6 sm:pb-20">
+      {/* Closing CTA */}
+      <section className="px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto flex max-w-6xl flex-col items-stretch gap-5 overflow-hidden rounded-[28px] bg-[#063F78] px-5 py-8 text-white sm:rounded-[32px] sm:px-8 sm:py-10 md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="text-sm font-semibold text-[#FFAA00]">Ready to earn on verified trips?</p>
-            <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">Apply once. Drive when you are approved.</h2>
+            <p className="flex items-center gap-2 text-sm font-semibold text-[#FFAA00]">
+              <Smartphone className="size-4" aria-hidden />
+              {brand.tagline}
+            </p>
+            <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">Your next nagar ride is a tap away.</h2>
             <p className="mt-2 max-w-xl text-sm text-white/75 sm:text-base">
-              The operations desk sees your documents next to live rides. Nothing is duplicated. Nothing is guessed.
+              Share a seat from {rupees(fareSlabs.shortFare)} or book the whole e-rickshaw. Verified drivers, OTP check, live
+              tracking.
             </p>
           </div>
-          <Link
-            href="/partner"
-            className="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#FFAA00] px-6 font-semibold text-[#042D58] hover:bg-[#ffb81a] md:w-auto"
-          >
-            <Wallet className="size-4" aria-hidden />
-            Start partner application
-          </Link>
+          <AppBadge href={brand.passengerAppUrl} label="MTUK Nagar Ride" />
         </div>
       </section>
     </>

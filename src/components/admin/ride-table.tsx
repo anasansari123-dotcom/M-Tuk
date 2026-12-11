@@ -2,7 +2,7 @@ import Link from "next/link";
 import { RideStatusBadge } from "@/components/admin/blocks";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDateTime, formatKm, formatRupees, shortId } from "@/lib/format";
-import type { Ride } from "@/lib/types";
+import { rideTypeLabel, type Ride } from "@/lib/types";
 
 export function RideTable({ rides, hide = [] }: { rides: Ride[]; hide?: ("customer" | "driver")[] }) {
   return (
@@ -12,6 +12,7 @@ export function RideTable({ rides, hide = [] }: { rides: Ride[]; hide?: ("custom
           <TableHead className="pl-4">Ride</TableHead>
           {hide.includes("customer") ? null : <TableHead>Customer</TableHead>}
           {hide.includes("driver") ? null : <TableHead>Driver</TableHead>}
+          <TableHead>Type</TableHead>
           <TableHead>Route</TableHead>
           <TableHead>Status</TableHead>
           <TableHead className="text-right">Distance</TableHead>
@@ -45,6 +46,7 @@ export function RideTable({ rides, hide = [] }: { rides: Ride[]; hide?: ("custom
                 )}
               </TableCell>
             )}
+            <TableCell className="whitespace-nowrap text-muted-foreground">{rideTypeLabel(ride)}</TableCell>
             <TableCell className="max-w-64">
               <p className="truncate" title={`${ride.pickup} → ${ride.dropoff}`}>
                 {ride.pickup} <span className="text-muted-foreground">→</span> {ride.dropoff}

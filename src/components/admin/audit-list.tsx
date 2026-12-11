@@ -26,6 +26,15 @@ export function describeAudit(entry: AuditEntry) {
     const vehicle = typeof d.vehicle_number === "string" ? d.vehicle_number : "";
     return { title: `Traffic police viewed driver ${typeof d.name === "string" ? d.name : ""}${vehicle ? ` (${vehicle})` : ""}`, note: "" };
   }
+  if (entry.action === "traffic.zone_saved" || entry.action === "traffic.zone_deleted") {
+    const name = typeof d.name === "string" ? d.name : "a zone";
+    if (entry.action === "traffic.zone_deleted") return { title: `Traffic zone deleted: ${name}`, note: "" };
+    const kind = d.kind === "watch" ? "watch" : "no-entry";
+    return {
+      title: `Traffic ${kind} zone ${d.new === true ? "created" : "updated"}: ${name}`,
+      note: typeof d.radius_m === "number" ? `Radius ${d.radius_m} m` : "",
+    };
+  }
   if (entry.action === "traffic.officer_granted" || entry.action === "traffic.officer_revoked") {
     const who = typeof d.email === "string" && d.email ? d.email : "an account";
     return {

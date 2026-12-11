@@ -33,6 +33,8 @@ export default async function AuditLogsPage({ searchParams }: PageProps<"/audit-
               { value: "partner.status_changed", label: "Partner applications" },
               { value: "partner.message_sent", label: "Partner messages" },
               { value: "traffic.driver_viewed", label: "Traffic police lookups" },
+              { value: "traffic.zone_saved", label: "Traffic zones saved" },
+              { value: "traffic.zone_deleted", label: "Traffic zones deleted" },
               { value: "ride.cancelled", label: "Ride cancellations" },
               { value: "admin.granted", label: "Admins added" },
               { value: "admin.revoked", label: "Admins removed" },

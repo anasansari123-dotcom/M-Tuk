@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Lock, Users } from "lucide-react";
 import { PartnerForm } from "@/components/site/partner-form";
+import { fareSlabs, PRIVATE_FARE_MULTIPLIER, rupees, VEHICLE_SEATS } from "@/lib/fares";
 import { partnerSteps } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
 
@@ -19,7 +21,7 @@ export default function PartnerPage() {
           Submit documents. Get verified. Pick up rides.
         </h1>
         <p className="mt-4 text-base leading-8 text-[#71869A] sm:text-lg">
-          This application is the KYC queue for the MTUK Nagar Ride app. After an administrator approves you, sign in on your phone with the same email and go online.
+          Fill in this form once. After the MTUK team verifies you, sign in to the MTUK Captain app with the same email, go online, and start earning from Sharing and Private rides.
         </p>
       </div>
 
@@ -31,6 +33,23 @@ export default function PartnerPage() {
           </li>
         ))}
       </ol>
+
+      <div className="mt-6 grid gap-3 md:grid-cols-2">
+        <div className="flex gap-3 rounded-2xl border border-[#00A84F]/30 bg-[#F3FCF6] p-4">
+          <Users className="mt-0.5 size-5 shrink-0 text-[#00A84F]" aria-hidden />
+          <p className="text-sm leading-6 text-[#34516B]">
+            <span className="font-bold text-[#042D58]">Sharing rides:</span> each passenger pays for their seat (from{" "}
+            {rupees(fareSlabs.shortFare)}). Pick up more passengers going your way, up to {VEHICLE_SEATS} seats, and earn from every one.
+          </p>
+        </div>
+        <div className="flex gap-3 rounded-2xl border border-[#063F78]/30 bg-[#F4F9FE] p-4">
+          <Lock className="mt-0.5 size-5 shrink-0 text-[#063F78]" aria-hidden />
+          <p className="text-sm leading-6 text-[#34516B]">
+            <span className="font-bold text-[#042D58]">Private rides:</span> one booking for the whole e-rickshaw pays{" "}
+            {PRIVATE_FARE_MULTIPLIER} × the seat fare (from {rupees(fareSlabs.shortFare * PRIVATE_FARE_MULTIPLIER)}). All fares are paid in cash to you.
+          </p>
+        </div>
+      </div>
 
       <div className="mt-8 rounded-[28px] bg-white p-4 shadow-[0_16px_50px_rgba(6,63,120,0.08)] sm:mt-10 sm:rounded-[32px] sm:p-10">
         <PartnerForm />

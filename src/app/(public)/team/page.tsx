@@ -167,6 +167,24 @@ export default function TeamPage() {
                     </li>
                   ))}
                 </ul>
+                {member.bio?.length ? (
+                  <div className="mt-4 text-sm leading-6 text-[#34516B]">
+                    <p>{member.bio[0]}</p>
+                    {member.bio.length > 1 ? (
+                      <details className="group mt-2">
+                        <summary className="cursor-pointer list-none text-sm font-semibold text-[#00A84F] hover:underline [&::-webkit-details-marker]:hidden">
+                          <span className="group-open:hidden">Read more</span>
+                          <span className="hidden group-open:inline">Show less</span>
+                        </summary>
+                        <div className="mt-2 space-y-3">
+                          {member.bio.slice(1).map((paragraph) => (
+                            <p key={paragraph}>{paragraph}</p>
+                          ))}
+                        </div>
+                      </details>
+                    ) : null}
+                  </div>
+                ) : null}
               </div>
             </article>
           ))}
