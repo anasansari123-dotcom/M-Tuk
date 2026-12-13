@@ -8,6 +8,7 @@ import {
   passengerColumns,
   providerColumns,
   rideColumns,
+  sosColumns,
   type AdminAccount,
   type AuditEntry,
   type ContactMessage,
@@ -21,6 +22,7 @@ import {
   type RideCounts,
   type RideStatus,
   type SignupPoint,
+  type SosAlert,
   type TrafficOfficer,
   type TrendPoint,
   type VerificationStatus,
@@ -264,7 +266,7 @@ export async function recentDrivers(limit = 5): Promise<Result<Provider[]>> {
 
 // ---- Audit log ---------------------------------------------------------------------------
 
-export const auditActions = ["driver.status_changed", "partner.status_changed", "partner.message_sent", "traffic.driver_viewed", "traffic.officer_granted", "traffic.officer_revoked", "ride.cancelled", "admin.granted", "admin.revoked"] as const;
+export const auditActions = ["sos.acknowledged", "sos.resolved", "driver.status_changed", "partner.status_changed", "partner.message_sent", "traffic.driver_viewed", "traffic.officer_granted", "traffic.officer_revoked", "ride.cancelled", "admin.granted", "admin.revoked"] as const;
 
 export async function listAudit(input: {
   from: number;
@@ -378,4 +380,26 @@ export async function listMessages(input: { from: number; to: number }) {
     .order("created_at", { ascending: false })
     .range(input.from, input.to);
   return paged(data as ContactMessage[] | null, count, error);
+}
+
+// ---- SOS alerts --------------------------------------------------------------------------
+
+// Open and acknowledged alerts first (newest first), then the latest resolved ones.
+export async function listSosAlerts(): Promise<Result<{ active: SosAlert[]; resolved: SosAlert[] }>> {
+  const supabase = await createClient();
+  const [active, resolved] = await Promise.all([
+    supabase.from("sos_alerts").select(sosColumns).neq("status", "resolved").order("created_at", { ascending: false }).limit(100),
+    supabase.from("sos_alerts").select(sosColumns).eq("status", "resolved").order("resolved_at", { ascending: false }).limit(50),
+  ]);
+  const error = active.error ?? resolved.error;
+  return {
+    data: { active: (active.data ?? []) as SosAlert[], resolved: (resolved.data ?? []) as SosAlert[] },
+    error: error ? describeError(error) : null,
+  };
+}
+
+export async function openSosCount(): Promise<number | null> {
+  const supabase = await createClient();
+  const { count, error } = await supabase.from("sos_alerts").select("id", { count: "exact", head: true }).eq("status", "open");
+  return error ? null : count;
 }

@@ -1,5 +1,6 @@
 import { SiteFooter } from "@/components/site/footer";
 import { SiteHeader } from "@/components/site/header";
+import { MobileTabBar } from "@/components/site/mobile-tab-bar";
 import { FloatingContact } from "@/components/site/social-icons";
 import { checkAdmin } from "@/lib/auth";
 import { supabaseConfigured } from "@/lib/env";
@@ -10,7 +11,8 @@ export default async function PublicLayout({ children }: LayoutProps<"/">) {
   const admin = supabaseConfigured ? await checkAdmin().catch(() => null) : null;
 
   return (
-    <div className="flex min-h-full flex-col overflow-x-hidden bg-[#F4F8FC]">
+    // Phones get an app-style bottom tab bar; the page leaves room for it.
+    <div className="flex min-h-full flex-col overflow-x-hidden bg-[#F4F8FC] pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
       <script
         type="application/ld+json"
         // Static, site-owned data: escape "<" so the JSON can never close the script tag.
@@ -20,6 +22,7 @@ export default async function PublicLayout({ children }: LayoutProps<"/">) {
       <div className="flex-1">{children}</div>
       <SiteFooter />
       <FloatingContact />
+      <MobileTabBar />
     </div>
   );
 }

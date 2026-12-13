@@ -2,7 +2,7 @@
 // fareFor / priceFor in e-ride/backend/src/index.ts and rideFare in e-ride/src/data.ts.
 export const fareSlabs = { shortKm: 3, shortFare: 10, midKm: 5, midFare: 15, extraPerKm: 5 };
 export const VEHICLE_SEATS = 4;
-export const MAX_SHARING_SEATS = 2;
+export const MAX_SHARING_SEATS = 4;
 export const PRIVATE_FARE_MULTIPLIER = 4;
 
 // One sharing seat for a trip of this length.

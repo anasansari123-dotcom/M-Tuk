@@ -21,7 +21,7 @@ export function SiteHeader({ adminEmail }: { adminEmail: string | null }) {
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:h-16 sm:px-6">
         <Logo compact className="min-w-0" />
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
-          {nav.map((item) => {
+          {nav.filter((item) => item.href !== "/book").map((item) => {
             const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
             return (
               <Link
@@ -64,15 +64,15 @@ export function SiteHeader({ adminEmail }: { adminEmail: string | null }) {
             </Link>
           )}
           <Link
-            href="/partner"
+            href="/book"
             className="rounded-full bg-[#00A84F] px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(0,168,79,0.28)] hover:bg-[#059669]"
           >
-            Become a partner
+            Book a ride
           </Link>
         </div>
         <button
           type="button"
-          className="grid size-11 place-items-center rounded-xl text-[#042D58] hover:bg-[#F4F8FC] lg:hidden"
+          className="hidden size-11 place-items-center rounded-xl text-[#042D58] hover:bg-[#F4F8FC] md:grid lg:hidden"
           aria-label={open ? "Close menu" : "Open menu"}
           onClick={() => setOpen((current) => !current)}
         >
@@ -83,7 +83,7 @@ export function SiteHeader({ adminEmail }: { adminEmail: string | null }) {
         <div className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-t border-[#DCE7F0] bg-white px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden">
           <nav className="grid gap-1">
             {nav
-              .filter((item) => item.href !== "/partner")
+              .filter((item) => item.href !== "/partner" && item.href !== "/book")
               .map((item) => (
               <Link
                 key={item.href}
@@ -120,9 +120,16 @@ export function SiteHeader({ adminEmail }: { adminEmail: string | null }) {
               </Link>
             )}
             <Link
-              href="/partner"
+              href="/book"
               onClick={() => setOpen(false)}
               className="mt-2 inline-flex h-12 items-center justify-center rounded-2xl bg-[#00A84F] text-sm font-semibold text-white"
+            >
+              Book a ride
+            </Link>
+            <Link
+              href="/partner"
+              onClick={() => setOpen(false)}
+              className="inline-flex h-12 items-center justify-center rounded-2xl border border-[#DCE7F0] text-sm font-semibold text-[#042D58]"
             >
               Become a partner
             </Link>

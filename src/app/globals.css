@@ -110,6 +110,18 @@
   }
 }
 
+/* Phones: feel like an app. No grey tap flash, and form fields at 16px so iOS does not zoom in. */
+@media (max-width: 767px) {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 @media print {
   body {
     background: white;

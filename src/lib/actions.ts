@@ -435,3 +435,32 @@ export async function revokeTrafficOfficer(_state: ActionState, formData: FormDa
   revalidatePath("/traffic-officers");
   return { ok: true, message: "Access removed. They can no longer open the traffic map." };
 }
+
+const sosSchema = z.object({
+  alertId: z.uuid(),
+  status: z.enum(["acknowledged", "resolved"]),
+  note: z.string().trim().max(500),
+});
+
+// Acknowledge ("we are on it") or resolve an SOS alert from the app.
+export async function updateSosAlert(_state: ActionState, formData: FormData): Promise<ActionState> {
+  const admin = await checkAdmin();
+  if (!admin) return { ok: false, message: "Your session has ended or you are not an admin. Sign in again." };
+  const parsed = sosSchema.safeParse({
+    alertId: formData.get("alertId"),
+    status: formData.get("status"),
+    note: String(formData.get("note") ?? ""),
+  });
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Check the form." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_update_sos", {
+    p_id: parsed.data.alertId,
+    p_status: parsed.data.status,
+    p_note: parsed.data.note,
+  });
+  if (error) return { ok: false, message: describeError(error, "Could not update the SOS alert.") };
+
+  revalidatePath("/sos");
+  return { ok: true, message: parsed.data.status === "resolved" ? "SOS alert resolved." : "SOS alert acknowledged." };
+}

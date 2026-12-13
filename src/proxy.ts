@@ -1,10 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const publicExact = new Set(["/", "/about", "/contact", "/founder", "/team", "/partner", "/partner/thanks", "/login"]);
+const publicExact = new Set(["/", "/about", "/contact", "/founder", "/team", "/partner", "/partner/thanks", "/login", "/terms", "/privacy", "/book", "/my-rides", "/account"]);
 
 function isPublicPath(pathname: string) {
-  return publicExact.has(pathname);
+  // /track/<token>: live trip links riders send to family (no sign-in).
+  // /ride/<id>: a passenger's own ride; the page loads it in the browser with their token.
+  return publicExact.has(pathname) || pathname.startsWith("/track/") || pathname.startsWith("/ride/");
 }
 
 // Refreshes the Supabase session cookie on every navigation. Marketing pages stay
@@ -44,7 +46,10 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (!isPublic) response.headers.set("Cache-Control", "private, no-store");
+  const personal = ["/book", "/my-rides", "/account"].includes(pathname) || pathname.startsWith("/ride/");
+  if (!isPublic || personal) {
+    response.headers.set("Cache-Control", "private, no-store");
+  }
   return response;
 }
 

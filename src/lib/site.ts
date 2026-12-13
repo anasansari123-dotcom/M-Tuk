@@ -25,6 +25,7 @@ export const socials = [
 
 export const nav = [
   { href: "/", label: "Home" },
+  { href: "/book", label: "Book a ride" },
   { href: "/#fares", label: "Fares" },
   { href: "/#faq", label: "FAQ" },
   { href: "/about", label: "About" },
@@ -221,7 +222,7 @@ export const rideTypes = [
     title: "Sharing",
     tagline: "Cheapest way to travel",
     points: [
-      "Pay only for your seat (book 1 or 2 seats)",
+      "Pay only for your seat (book 1 to 4 seats)",
       "The driver may pick up others going your way",
       "Your fare never goes up when others join",
     ],

@@ -7,7 +7,7 @@ import { getBrowserClient } from "@/lib/supabase/browser";
 import { cn } from "@/lib/utils";
 
 // Tables whose changes should re-render the page the admin is looking at.
-const watchedTables = ["rides", "passengers", "providers", "partner_applications", "contact_messages", "admin_audit_log"];
+const watchedTables = ["sos_alerts", "rides", "passengers", "providers", "partner_applications", "contact_messages", "admin_audit_log"];
 
 // Fallback in case Realtime is not enabled for a table or the socket drops.
 const pollMs = 30_000;

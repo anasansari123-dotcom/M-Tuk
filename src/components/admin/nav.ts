@@ -13,6 +13,7 @@ import {
   Shield,
   Siren,
   TrafficCone,
+  TriangleAlert,
   Users,
   Route,
 } from "lucide-react";
@@ -22,6 +23,7 @@ export const navSections = [
     label: "Overview",
     items: [
       { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+      { href: "/sos", label: "SOS alerts", icon: TriangleAlert },
       { href: "/live-map", label: "Live map", icon: Map },
       { href: "/traffic", label: "Traffic map", icon: TrafficCone },
     ],

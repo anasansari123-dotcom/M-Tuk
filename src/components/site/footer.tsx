@@ -5,7 +5,7 @@ import { brand, nav } from "@/lib/site";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-[#DCE7F0] bg-white">
+    <footer className="hidden border-t border-[#DCE7F0] bg-white md:block">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-4 md:gap-10 md:py-14">
         <div className="md:col-span-2">
           <Logo />
@@ -50,7 +50,17 @@ export function SiteFooter() {
       <div className="border-t border-[#DCE7F0] bg-[#F4F8FC]">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-4 text-xs text-[#71869A] sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>© {new Date().getFullYear()} {brand.name}. All rights reserved.</p>
-          <p>Website, admin desk and mobile app share one network.</p>
+          <p className="flex flex-wrap gap-x-4 gap-y-1">
+            <Link href="/terms" className="hover:text-[#042D58]">
+              Terms &amp; Conditions
+            </Link>
+            <Link href="/privacy" className="hover:text-[#042D58]">
+              Privacy Policy
+            </Link>
+            <Link href="/privacy#delete-account" className="hover:text-[#042D58]">
+              Delete account
+            </Link>
+          </p>
         </div>
       </div>
     </footer>

@@ -7,8 +7,9 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  // camera=(self): the Become a partner page takes a live KYC photo. Still blocked for other origins.
-  { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
+  // camera=(self): the Become a partner page takes a live KYC photo. geolocation=(self): the
+  // /book page can fill the pickup from GPS. Both stay blocked for other origins.
+  { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(self)" },
 ];
 
 const nextConfig: NextConfig = {

@@ -18,7 +18,7 @@ export function AppBadge({ href, label, tone = "dark" }: { href: string; label: 
   const body = (
     <>
       <PlayIcon className="size-7 shrink-0" />
-      <span className="text-left leading-tight">
+      <span className="text-left leading-tight whitespace-nowrap">
         <span className={cn("block text-[11px]", dark ? "text-white/70" : "text-[#71869A]")}>
           {href ? "Get it on Google Play" : "Coming soon on Google Play"}
         </span>
@@ -27,7 +27,7 @@ export function AppBadge({ href, label, tone = "dark" }: { href: string; label: 
     </>
   );
   const classes = cn(
-    "inline-flex h-12 w-full items-center justify-center gap-3 rounded-2xl px-5 sm:w-auto",
+    "inline-flex h-12 w-full shrink-0 items-center justify-center gap-3 rounded-2xl px-5 sm:w-auto",
     dark ? "bg-black text-white" : "border border-[#DCE7F0] bg-white text-[#042D58]",
   );
 

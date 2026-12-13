@@ -25,6 +25,8 @@ export const metadata: Metadata = {
   title: { default: `${brand.name} · ${brand.tagline}`, template: `%s · ${brand.name}` },
   description: brand.description,
   applicationName: brand.name,
+  // Added to the iPhone home screen, the site opens full screen like an app.
+  appleWebApp: { capable: true, title: brand.short, statusBarStyle: "default" },
   keywords,
   authors: [{ name: company, url: siteUrl }],
   creator: company,

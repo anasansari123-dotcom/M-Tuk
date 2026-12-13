@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { Bell, Globe, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
 import { brand } from "@/lib/site";
 import { LiveRefresh } from "@/components/admin/live-refresh";
+import { SosAlertBar } from "@/components/admin/sos-alert-bar";
 import { navSections } from "@/components/admin/nav";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -20,11 +21,13 @@ function NavLinks({
   onNavigate,
   pendingDrivers,
   pendingPartners,
+  openSos,
 }: {
   collapsed: boolean;
   onNavigate?: () => void;
   pendingDrivers?: number | null;
   pendingPartners?: number | null;
+  openSos?: number | null;
 }) {
   const pathname = usePathname();
   return (
@@ -36,7 +39,7 @@ function NavLinks({
           )}
           {section.items.map(({ href, label, icon: Icon }) => {
             const active = pathname === href || pathname.startsWith(`${href}/`);
-            const badge = href === "/partners" ? pendingPartners : href === "/drivers" ? pendingDrivers : null;
+            const badge = href === "/partners" ? pendingPartners : href === "/drivers" ? pendingDrivers : href === "/sos" ? openSos : null;
             return (
               <Link
                 key={href}
@@ -111,11 +114,13 @@ export function AdminShell({
   email,
   pendingDrivers,
   pendingPartners,
+  openSos,
   children,
 }: {
   email: string;
   pendingDrivers: number | null;
   pendingPartners?: number | null;
+  openSos?: number | null;
   children: React.ReactNode;
 }) {
   const [collapsed, setCollapsed] = useState(false);
@@ -148,7 +153,7 @@ export function AdminShell({
         )}
       >
         <Brand collapsed={collapsed} />
-        <NavLinks collapsed={collapsed} pendingDrivers={pendingDrivers} pendingPartners={pendingPartners} />
+        <NavLinks collapsed={collapsed} pendingDrivers={pendingDrivers} pendingPartners={pendingPartners} openSos={openSos} />
         <div className="border-t border-sidebar-border p-3">
           <button
             type="button"
@@ -174,6 +179,7 @@ export function AdminShell({
             onNavigate={() => setMobileOpen(false)}
             pendingDrivers={pendingDrivers}
             pendingPartners={pendingPartners}
+            openSos={openSos}
           />
         </SheetContent>
       </Sheet>
@@ -225,6 +231,7 @@ export function AdminShell({
             </form>
           </div>
         </header>
+        <SosAlertBar />
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
       </div>
     </div>

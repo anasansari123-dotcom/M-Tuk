@@ -111,6 +111,15 @@ export default function AboutPage() {
           {brand.name}: the e-rickshaw layer for your nagar.
         </h2>
         <p className="mt-4 text-base leading-8 text-[#71869A] sm:text-lg">{brand.description}</p>
+        <div className="relative mt-8 aspect-[2/1] overflow-hidden rounded-3xl bg-[#E7F8EE] shadow-[0_12px_40px_rgba(6,63,120,0.08)]">
+          <Image
+            src={brand.heroImage}
+            alt="MTUK e-rickshaws in red, blue and green"
+            fill
+            sizes="(min-width: 1024px) 960px, 100vw"
+            className="object-cover object-right"
+          />
+        </div>
 
         <div className="mt-8 space-y-4 sm:space-y-6">
           {pillars.map((item) => (

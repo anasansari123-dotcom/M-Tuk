@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useRef, useState } from "react";
+import Link from "next/link";
 import { Loader2, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -175,7 +176,15 @@ export function PartnerForm() {
         <label htmlFor="consent" className="flex items-start gap-3 rounded-2xl bg-[#F3F7FA] p-4 text-sm text-[#42566A]">
           <input id="consent" name="consent" type="checkbox" required className="mt-0.5 size-4 accent-[#00A84F]" />
           <span>
-            I confirm that the details and documents are mine and genuine. I agree that MTUK Nagar Ride may verify them for onboarding. False documents lead to permanent rejection.
+            I confirm that the details and documents are mine and genuine. I agree that MTUK Nagar Ride may verify them for onboarding. False documents lead to permanent rejection. I accept the{" "}
+            <Link href="/terms#drivers" target="_blank" className="font-semibold text-[#00A84F] hover:underline">
+              Terms &amp; Conditions
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy" target="_blank" className="font-semibold text-[#00A84F] hover:underline">
+              Privacy Policy
+            </Link>
+            .
           </span>
         </label>
       </section>

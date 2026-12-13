@@ -55,7 +55,7 @@ export type Ride = {
   fare: number;
   distance_km: number;
   minutes: number;
-  // private: whole e-rickshaw. sharing: 1–2 seats, the driver may carry others (backend/sql/ride-sharing.sql).
+  // private: whole e-rickshaw. sharing: 1–4 seats, the driver may carry others (backend/sql/ride-sharing.sql).
   ride_type: "private" | "sharing";
   seats: number;
   status: RideStatus;
@@ -197,3 +197,27 @@ export type TrafficOfficer = {
   station: string;
   created_at: string;
 };
+
+// ---- SOS alerts (supabase/sos-and-live-tracking.sql) ---------------------------------------
+
+export type SosStatus = "open" | "acknowledged" | "resolved";
+
+export type SosAlert = {
+  id: string;
+  ride_id: string | null;
+  user_id: string;
+  role: "passenger" | "driver";
+  name: string;
+  phone: string;
+  lat: number | null;
+  lng: number | null;
+  status: SosStatus;
+  note: string;
+  created_at: string;
+  updated_at: string;
+  acknowledged_at: string | null;
+  resolved_at: string | null;
+};
+
+export const sosColumns =
+  "id, ride_id, user_id, role, name, phone, lat, lng, status, note, created_at, updated_at, acknowledged_at, resolved_at";

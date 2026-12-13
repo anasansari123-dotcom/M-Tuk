@@ -57,7 +57,7 @@ export function FloatingContact() {
   return (
     <nav
       aria-label="Contact us"
-      className="fixed right-3 bottom-5 z-50 flex flex-col gap-3 sm:right-5 sm:bottom-8 print:hidden"
+      className="fixed right-3 bottom-5 z-50 hidden flex-col gap-3 sm:right-5 sm:bottom-8 md:flex print:hidden"
     >
       {buttons.map(({ key, label, href, Icon, className }) => (
         <a
