@@ -52,7 +52,7 @@ const sections: LegalSection[] = [
           <li>The last 4 digits of your Aadhaar number. We do not store the full Aadhaar number.</li>
           <li>Driving licence number and validity, vehicle registration number and model.</li>
           <li>Documents you choose to upload: Aadhaar card front and back, driving licence, vehicle photo.</li>
-          <li>Your live location while you are online or on a trip, including when the app runs in the background during a trip (shown by a notification).</li>
+          <li>Your live location while you are online or on a trip, including when the app is closed or in the background (a notification is shown the whole time). Go offline to stop it.</li>
           <li>Trips, fares collected and online hours.</li>
         </ul>
         <p>
@@ -118,6 +118,8 @@ const sections: LegalSection[] = [
           <strong>notifications</strong> (for ride alerts). The driver app also uses the <strong>camera</strong> on this
           website for the live photo. You can turn permissions off in your phone settings, but booking or taking rides
           will not work without location.
+          The passenger app can also use the <strong>microphone</strong>, only when you tap the mic to say a place name.
+          Your phone&apos;s speech service turns it into text; MTUK does not record, store or share any audio.
         </p>
       </>
     ),
@@ -158,6 +160,10 @@ const sections: LegalSection[] = [
       <>
         <p>To delete your passenger or driver account and its personal data:</p>
         <ul>
+          <li>
+            In the MTUK Nagar Ride or MTUK Captain app: open <strong>Profile</strong> and tap{" "}
+            <strong>Delete my account</strong>, or
+          </li>
           <li>
             Email {mail} from your registered email with the subject &quot;Delete my account&quot;, or call / WhatsApp +91{" "}
             {brand.phone} from your registered number.
