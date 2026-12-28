@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, type LegalSection } from "@/components/site/legal-page";
 import { fareSlabs, PRIVATE_FARE_MULTIPLIER, rupees, VEHICLE_SEATS } from "@/lib/fares";
-import { LEGAL_UPDATED, legalCourts, legalPlace } from "@/lib/legal";
+import { legalCourts, legalPlace, TERMS_UPDATED } from "@/lib/legal";
 import { brand, company } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
 
@@ -170,7 +170,7 @@ export default function TermsPage() {
     <LegalPage
       eyebrow="Legal"
       title="Terms & Conditions"
-      updated={LEGAL_UPDATED}
+      updated={TERMS_UPDATED}
       intro={
         <p>
           Please read these terms before you book or drive with {brand.name}. They are written in plain language so that

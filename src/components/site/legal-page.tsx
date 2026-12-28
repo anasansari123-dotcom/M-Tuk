@@ -30,7 +30,7 @@ export function LegalPage({
       <div className="mt-10 grid gap-8 lg:grid-cols-[240px_1fr] lg:items-start">
         <nav
           aria-label="On this page"
-          className="rounded-3xl bg-white p-5 shadow-[0_12px_40px_rgba(6,63,120,0.06)] lg:sticky lg:top-24"
+          className="rounded-3xl bg-white p-5 shadow-[0_12px_40px_rgba(6,63,120,0.06)] lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto"
         >
           <p className="text-xs font-semibold tracking-[0.2em] text-[#00A84F] uppercase">On this page</p>
           <ol className="mt-3 space-y-2 text-sm">
@@ -55,7 +55,7 @@ export function LegalPage({
               <h2 className="text-lg font-extrabold text-[#042D58] sm:text-xl">
                 <span className="text-[#00A84F]">{index + 1}.</span> {section.title}
               </h2>
-              <div className="legal-body mt-3 space-y-3 text-[15px] leading-7 text-[#34516B] [&_a]:font-semibold [&_a]:text-[#00A84F] [&_a:hover]:underline [&_li]:pl-1 [&_strong]:text-[#042D58] [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5">
+              <div className="legal-body mt-3 space-y-3 text-[15px] leading-7 text-[#34516B] [&_a]:font-semibold [&_a]:text-[#00A84F] [&_a:hover]:underline [&_h3]:pt-2 [&_h3]:font-bold [&_h3]:text-[#042D58] [&_li]:pl-1 [&_strong]:text-[#042D58] [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5">
                 {section.body}
               </div>
             </section>
