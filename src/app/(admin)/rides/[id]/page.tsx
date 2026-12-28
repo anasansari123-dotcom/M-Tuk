@@ -130,7 +130,7 @@ export default async function RidePage({ params }: PageProps<"/rides/[id]">) {
           <Section title="Customer">
             <KeyValues
               items={[
-                { label: "Name", value: <Link href={`/customers/${r.passenger_id}`} className="text-primary hover:underline">{r.passenger_name}</Link> },
+                { label: "Name", value: r.passenger_id ? <Link href={`/customers/${r.passenger_id}`} className="text-primary hover:underline">{r.passenger_name}</Link> : r.passenger_name },
                 { label: "Phone", value: r.passenger_phone || "—" },
               ]}
             />

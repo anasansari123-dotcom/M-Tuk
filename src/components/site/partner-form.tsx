@@ -195,7 +195,7 @@ export function PartnerForm() {
           {pending ? "Uploading documents…" : "Submit for verification"}
         </Button>
         <p className="flex items-center gap-1.5 text-xs text-[#71869A]">
-          <Lock className="size-3.5" aria-hidden /> Documents are stored privately and seen only by MTUK admins.
+          <Lock className="size-3.5" aria-hidden /> Stored privately. MTUK admins check them; traffic police can see your photo and vehicle photo.
         </p>
       </div>
     </form>

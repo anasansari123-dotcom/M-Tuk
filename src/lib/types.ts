@@ -36,7 +36,8 @@ export type Provider = {
 // The OTP column is deliberately never selected by the admin app.
 export type Ride = {
   id: string;
-  passenger_id: string;
+  // Null after the passenger deleted their account.
+  passenger_id: string | null;
   passenger_name: string;
   passenger_phone: string;
   driver_id: string | null;
@@ -221,3 +222,14 @@ export type SosAlert = {
 
 export const sosColumns =
   "id, ride_id, user_id, role, name, phone, lat, lng, status, note, created_at, updated_at, acknowledged_at, resolved_at";
+
+export type DeletionRequest = {
+  user_id: string;
+  email: string;
+  name: string;
+  role: "driver" | "passenger";
+  reason: string;
+  requested_at: string;
+  open_rides: number;
+  is_staff: boolean;
+};

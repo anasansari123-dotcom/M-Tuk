@@ -49,6 +49,8 @@ export function describeAudit(entry: AuditEntry) {
       note: typeof d.note === "string" ? d.note : "",
     };
   }
+  if (entry.action === "account.deleted") return { title: "Account deleted on the user's request", note: "" };
+  if (entry.action === "account.deletion_requested") return { title: "Account deletion request added", note: "" };
   return { title: entry.action, note: "" };
 }
 

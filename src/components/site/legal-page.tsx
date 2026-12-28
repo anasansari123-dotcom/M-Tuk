@@ -10,12 +10,14 @@ export function LegalPage({
   title,
   updated,
   intro,
+  highlights,
   sections,
 }: {
   eyebrow: string;
   title: string;
   updated: string;
   intro: ReactNode;
+  highlights?: ReactNode;
   sections: LegalSection[];
 }) {
   return (
@@ -26,6 +28,8 @@ export function LegalPage({
         <p className="mt-3 text-sm font-semibold text-[#71869A]">Last updated: {updated}</p>
         <div className="mt-5 space-y-3 text-base leading-8 text-[#34516B]">{intro}</div>
       </div>
+
+      {highlights}
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[240px_1fr] lg:items-start">
         <nav

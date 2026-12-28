@@ -15,6 +15,7 @@ export default function robots(): MetadataRoute.Robots {
         "/admins",
         "/audit-logs",
         "/customers",
+        "/deletion-requests",
         "/drivers",
         "/live-map",
         "/messages",

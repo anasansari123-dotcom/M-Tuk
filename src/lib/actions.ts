@@ -464,3 +464,74 @@ export async function updateSosAlert(_state: ActionState, formData: FormData): P
   revalidatePath("/sos");
   return { ok: true, message: parsed.data.status === "resolved" ? "SOS alert resolved." : "SOS alert acknowledged." };
 }
+
+// ---- Account deletion (supabase/account-deletion-admin.sql) --------------------------------
+
+const deletionSetup = "Run supabase/account-deletion-admin.sql in the Supabase SQL editor first.";
+
+function deletionError(error: { code?: string; message?: string }, fallback: string) {
+  return error.code === "PGRST202" || error.code === "42883" ? deletionSetup : describeError(error, fallback);
+}
+
+// Empties one application's folder in the private documents bucket. Returns false on any failure.
+async function removePartnerFiles(supabase: Awaited<ReturnType<typeof createClient>>, folder: string) {
+  const bucket = supabase.storage.from("partner-documents");
+  const { data: files, error } = await bucket.list(folder, { limit: 100 });
+  if (error) return false;
+  if (files.length === 0) return true;
+  const { data: removed, error: removeError } = await bucket.remove(files.map((file) => `${folder}/${file.name}`));
+  // Without the delete policy, Storage reports success but removes nothing.
+  return !removeError && removed.length === files.length;
+}
+
+export async function addDeletionRequest(_state: ActionState, formData: FormData): Promise<ActionState> {
+  if (!(await checkAdmin())) return { ok: false, message: "Your session has ended or you are not an admin. Sign in again." };
+  const parsed = z.email("Enter a valid email address.").max(254).safeParse(String(formData.get("email") ?? "").trim());
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Check the email." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_add_deletion_request", { p_email: parsed.data });
+  if (error) return { ok: false, message: deletionError(error, "Could not add the request.") };
+  revalidatePath("/deletion-requests");
+  return { ok: true, message: "Request added to the list." };
+}
+
+export async function deleteRequestedAccount(_state: ActionState, formData: FormData): Promise<ActionState> {
+  if (!(await checkAdmin())) return { ok: false, message: "Your session has ended or you are not an admin. Sign in again." };
+  const userId = z.uuid().safeParse(formData.get("userId"));
+  if (!userId.success) return { ok: false, message: "Unknown account." };
+  if (String(formData.get("confirm") ?? "").trim().toUpperCase() !== "DELETE") {
+    return { ok: false, message: "Type DELETE to confirm." };
+  }
+
+  const supabase = await createClient();
+  // Files first: once the account is gone, nothing points to its documents any more.
+  const { data: folders, error: folderError } = await supabase.rpc("admin_deletion_folders", { p_user_id: userId.data });
+  if (folderError) return { ok: false, message: deletionError(folderError, "Could not start the deletion.") };
+  for (const folder of (folders ?? []) as string[]) {
+    if (!(await removePartnerFiles(supabase, folder))) {
+      return { ok: false, message: "Some documents could not be removed, so the account was not deleted. Try again." };
+    }
+  }
+  const { error } = await supabase.rpc("admin_delete_account", { p_user_id: userId.data });
+  if (error) return { ok: false, message: deletionError(error, "Could not delete the account. Try again.") };
+  revalidatePath("/deletion-requests");
+  return { ok: true, message: "Account and personal data deleted." };
+}
+
+export async function deleteExpiredApplications(): Promise<ActionState> {
+  if (!(await checkAdmin())) return { ok: false, message: "Your session has ended or you are not an admin. Sign in again." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_expired_applications");
+  if (error) return { ok: false, message: deletionError(error, "Could not load old applications.") };
+  let done = 0;
+  const ids = (data ?? []) as string[];
+  for (const id of ids) {
+    if (!(await removePartnerFiles(supabase, id))) continue;
+    const { error: deleteError } = await supabase.rpc("admin_delete_expired_application", { p_id: id });
+    if (!deleteError) done += 1;
+  }
+  revalidatePath("/deletion-requests");
+  return done === ids.length
+    ? { ok: true, message: `${done} old application(s) deleted.` }
+    : { ok: false, message: `${done} of ${ids.length} deleted. Try again for the rest.` };
+}

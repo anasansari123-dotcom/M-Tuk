@@ -30,9 +30,13 @@ export function RideTable({ rides, hide = [] }: { rides: Ride[]; hide?: ("custom
             </TableCell>
             {hide.includes("customer") ? null : (
               <TableCell>
-                <Link href={`/customers/${ride.passenger_id}`} className="hover:underline">
-                  {ride.passenger_name}
-                </Link>
+                {ride.passenger_id ? (
+                  <Link href={`/customers/${ride.passenger_id}`} className="hover:underline">
+                    {ride.passenger_name}
+                  </Link>
+                ) : (
+                  ride.passenger_name
+                )}
               </TableCell>
             )}
             {hide.includes("driver") ? null : (

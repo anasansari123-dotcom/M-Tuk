@@ -14,6 +14,7 @@ import {
   Siren,
   TrafficCone,
   TriangleAlert,
+  UserX,
   Users,
   Route,
 } from "lucide-react";
@@ -36,6 +37,7 @@ export const navSections = [
       { href: "/partners", label: "Partners", icon: Handshake },
       { href: "/customers", label: "Customers", icon: Users },
       { href: "/messages", label: "Messages", icon: Inbox },
+      { href: "/deletion-requests", label: "Delete requests", icon: UserX },
     ],
   },
   {

@@ -12,6 +12,7 @@ import {
   type AdminAccount,
   type AuditEntry,
   type ContactMessage,
+  type DeletionRequest,
   type Overview,
   type PartnerApplication,
   type PartnerMessage,
@@ -402,4 +403,22 @@ export async function openSosCount(): Promise<number | null> {
   const supabase = await createClient();
   const { count, error } = await supabase.from("sos_alerts").select("id", { count: "exact", head: true }).eq("status", "open");
   return error ? null : count;
+}
+
+// ---- Account deletion requests (supabase/account-deletion-admin.sql) ------------------------
+
+export async function listDeletionRequests(): Promise<Result<{ requests: DeletionRequest[]; expiredApplications: number }>> {
+  const supabase = await createClient();
+  const [requests, expired] = await Promise.all([
+    supabase.rpc("admin_deletion_requests"),
+    supabase.rpc("admin_expired_applications"),
+  ]);
+  const error = requests.error ?? expired.error;
+  return {
+    data: {
+      requests: (requests.data ?? []) as DeletionRequest[],
+      expiredApplications: ((expired.data ?? []) as string[]).length,
+    },
+    error: error ? describeError(error) : null,
+  };
 }

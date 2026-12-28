@@ -89,9 +89,10 @@ const sections: LegalSection[] = [
         <ul>
           <li>Name, mobile number and email address.</li>
           <li>Login information. Passwords are stored only in hashed form.</li>
-          <li>A profile photo, if you add one.</li>
           <li>Pickup and drop places, ride type, seats, fare and ride history.</li>
           <li>Ratings, feedback and support messages.</li>
+          <li>SOS alerts, with your location at that moment if location is allowed.</li>
+          <li>An emergency contact, if you add one. It is saved only on your phone, not on our servers.</li>
         </ul>
         <h3>4.2 Driver information</h3>
         <ul>
@@ -103,7 +104,8 @@ const sections: LegalSection[] = [
             Documents you choose to upload: Aadhaar card front and back, driving licence and vehicle photo. An uploaded
             Aadhaar image shows whatever is printed on the card.
           </li>
-          <li>Verification status, online hours, trips, fares and ratings.</li>
+          <li>Verification status, online status, trips, fares and ratings.</li>
+          <li>SOS alerts, and an emergency contact saved only on your phone, as for customers.</li>
         </ul>
         <h3>4.3 Location information</h3>
         <p>
@@ -178,7 +180,8 @@ const sections: LegalSection[] = [
         <p>
           The MTUK Captain app collects a driver&apos;s live location while the driver is <strong>online or on a trip</strong>,{" "}
           <strong>including when the app is closed or not in use</strong>. It is used to send nearby ride requests, show the
-          passenger where the driver is, and track trips. A notification is shown the whole time. Going offline stops it.
+          passenger where the driver is, and track trips. A notification is shown the whole time. Going offline stops it. We
+          keep only the driver&apos;s latest position, which stays on our server after they go offline.
         </p>
         <h3>7.3 Your choices and other permissions</h3>
         <ul>
@@ -193,8 +196,13 @@ const sections: LegalSection[] = [
             <strong>Camera:</strong> used for the driver&apos;s live photo and documents during the application.
           </li>
           <li>
+            <strong>Display over other apps</strong> (MTUK Captain, optional): used only to show a new ride request on
+            screen while the app is closed. It does not read or record what is on your screen.
+          </li>
+          <li>
             <strong>Microphone</strong> (passenger app, optional): used only when you tap the mic to say a place name. Your
-            phone&apos;s speech service turns it into text. MTUK does not record, store or share the audio.
+            phone&apos;s speech service (for example Google) turns it into text under its own privacy policy. MTUK does not
+            receive, record or store the audio.
           </li>
         </ul>
       </>
@@ -209,20 +217,26 @@ const sections: LegalSection[] = [
         <ul>
           <li>
             <strong>Customers and drivers:</strong> the driver sees the passenger&apos;s name, mobile number, pickup and
-            drop. The passenger sees the driver&apos;s name, mobile number, vehicle details and live location during
-            the ride.
+            drop. The passenger sees the driver&apos;s name, mobile number, vehicle details, average rating and
+            live location during the ride. Drivers can read rating comments, shown without the passenger&apos;s name.
           </li>
           <li>
-            <strong>Traffic police:</strong> while a driver is online, their live location may be shared with local traffic
-            police for safety and traffic management.
+            <strong>Traffic police:</strong> for safety and traffic management, authorised local traffic police officers can
+            see a driver&apos;s name, mobile number, photo, city, vehicle details and photo, licence number and expiry,
+            verification status, number of trips, live location while online and last known location. During a trip they can
+            also see the passenger&apos;s name, the pickup and drop, and the number of passengers. They cannot see the
+            passenger&apos;s mobile number, or Aadhaar or licence images. When an officer opens a driver&apos;s details, it
+            is logged.
           </li>
           <li>
-            <strong>People you choose:</strong> when you share a trip or use SOS, the people you send it to can see the
-            details you share.
+            <strong>People you choose:</strong> when you share a trip or use SOS, the message you send includes your location and trip
+            details. Anyone with the live trip link can see first names, the vehicle, pickup, drop and live position. The
+            link stops working within 12 hours.
           </li>
           <li>
-            <strong>Technology providers:</strong> companies that provide our database, file storage and hosting (such as
-            Supabase), maps and place search (Google Maps), and push notifications (Expo and Google Firebase).
+            <strong>Technology providers:</strong> companies that provide our database and file storage (Supabase), server and
+            website hosting (Render and Vercel), maps and place search (Google Maps), email delivery (Google), and push
+            notifications (Expo and Google Firebase). They process data only to provide these services to us.
           </li>
           <li>
             <strong>Verification and legal authorities:</strong> where needed to verify a driver or vehicle, to follow the
@@ -245,7 +259,10 @@ const sections: LegalSection[] = [
         <ul>
           <li>Encrypted connections (HTTPS) between the apps, website and our servers.</li>
           <li>Sign-in checks and access limited to people who need it.</li>
-          <li>Private storage for driver documents, which only MTUK admins can open.</li>
+          <li>
+            Private storage for driver documents. Aadhaar and licence images can be opened only by MTUK admins. The
+            driver&apos;s photo and vehicle photo can also be opened by authorised traffic police officers.
+          </li>
           <li>Logs of admin actions.</li>
         </ul>
         <p>
@@ -293,9 +310,20 @@ const sections: LegalSection[] = [
           </li>
         </ul>
         <p>
-          We confirm the request and delete the account within 30 days. Some records may be kept where needed for legal
-          compliance, financial records, disputes or fraud prevention. They are used only for that purpose and kept only for
-          the required period.
+          We confirm the request and delete the account within 30 days. You do not need to have the app installed to ask.
+        </p>
+        <ul>
+          <li>
+            <strong>Deleted:</strong> your login, name, mobile number, email, notification token, saved location, and for
+            drivers also the address, photos, documents, licence and Aadhaar details.
+          </li>
+          <li>
+            <strong>May be kept:</strong> ride and fare records without your name and number, and records needed for legal compliance, disputes or fraud
+            prevention. They are used only for that purpose, for up to 3 years or longer if the law requires.
+          </li>
+        </ul>
+        <p>
+          You can also ask us to delete specific data, such as a document or feedback, without closing your account.
         </p>
       </>
     ),
@@ -463,6 +491,63 @@ const sections: LegalSection[] = [
   },
 ];
 
+// Short summary per Play Store listing. The apps open /privacy#passenger-app and #captain-app.
+const appSummaries = [
+  {
+    id: "passenger-app",
+    name: brand.name,
+    role: "Passenger app",
+    rows: [
+      ["Collected", "Name, mobile number, email, pickup and drop, ride history, ratings and feedback, and a notification token."],
+      ["Location", "Only while the app is open, to set the pickup and show nearby rides, and when you use SOS. Never in the background."],
+      ["Microphone", "Optional, only when you tap the mic to search a place. MTUK does not receive the audio."],
+      ["Shared with", "Your driver: name, mobile number, pickup and drop. Traffic police: name, pickup and drop during a trip."],
+    ],
+  },
+  {
+    id: "captain-app",
+    name: "MTUK Captain",
+    role: "Service provider (driver) app",
+    rows: [
+      ["Collected", "Name, mobile number, email, address, live photo, licence and vehicle details, last 4 digits of Aadhaar, documents you upload, trips, ratings, and a notification token."],
+      ["Location", "While you are online or on a trip, even when the app is closed or not in use, with a notification shown. Go offline to stop."],
+      ["Camera", "Only for your live photo and document photos."],
+      ["Display over other apps", "Optional, only to show a new ride request on screen."],
+      ["Shared with", "Your passenger: name, mobile number, vehicle, rating and live location. Traffic police: also photo, licence number and location."],
+    ],
+  },
+] as const;
+
+function AppSummaries() {
+  return (
+    <div className="mt-10 grid gap-4 lg:grid-cols-2">
+      {appSummaries.map((app) => (
+        <section
+          key={app.id}
+          id={app.id}
+          className="scroll-mt-24 rounded-3xl bg-white p-5 shadow-[0_12px_40px_rgba(6,63,120,0.06)] sm:p-7"
+        >
+          <p className="text-xs font-semibold tracking-[0.2em] text-[#00A84F] uppercase">{app.role}</p>
+          <h2 className="mt-1 text-xl font-extrabold text-[#042D58]">{app.name}</h2>
+          <dl className="mt-4 space-y-3 text-[15px] leading-6 text-[#34516B]">
+            {app.rows.map(([label, text]) => (
+              <div key={label}>
+                <dt className="font-bold text-[#042D58]">{label}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-4 text-sm font-semibold">
+            <a href="#delete-account" className="text-[#00A84F] hover:underline">
+              How to delete your account
+            </a>
+          </p>
+        </section>
+      ))}
+    </div>
+  );
+}
+
 export default function PrivacyPage() {
   return (
     <LegalPage
@@ -475,6 +560,7 @@ export default function PrivacyPage() {
           it, and how you can control or delete it. It is effective from {PRIVACY_UPDATED}.
         </p>
       }
+      highlights={<AppSummaries />}
       sections={sections}
     />
   );
