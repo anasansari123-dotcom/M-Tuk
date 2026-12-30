@@ -168,7 +168,6 @@ const sections: LegalSection[] = [
 export default function TermsPage() {
   return (
     <LegalPage
-      eyebrow="Legal"
       title="Terms & Conditions"
       updated={TERMS_UPDATED}
       intro={

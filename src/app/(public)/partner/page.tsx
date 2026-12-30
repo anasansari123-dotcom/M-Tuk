@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import { Lock, Users } from "lucide-react";
+import { AppBadge } from "@/components/site/app-badge";
+import { ButtonLink, Fleet, Heading, wrap } from "@/components/site/blocks";
 import { EarningsCalculator } from "@/components/site/earnings-calculator";
 import { PartnerForm } from "@/components/site/partner-form";
-import { fareSlabs, PRIVATE_FARE_MULTIPLIER, rupees, VEHICLE_SEATS } from "@/lib/fares";
-import { partnerSteps } from "@/lib/site";
+import { fareSlabs, PRIVATE_FARE_MULTIPLIER, rupees } from "@/lib/fares";
 import { pageMetadata } from "@/lib/seo";
+import { brand, partnerNeeds, partnerSteps } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = pageMetadata({
   title: "Become a partner",
@@ -16,82 +17,88 @@ export const metadata: Metadata = pageMetadata({
 
 export default function PartnerPage() {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-16">
-      <div className="grid items-center gap-8 lg:grid-cols-[1.3fr_1fr]">
-      <div className="max-w-2xl">
-        <p className="text-xs font-semibold tracking-[0.2em] text-[#00A84F] uppercase">Become a partner</p>
-        <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#042D58] sm:text-4xl">
-          Submit documents. Get verified. Pick up rides.
-        </h1>
-        <p className="mt-4 text-base leading-8 text-[#71869A] sm:text-lg">
-          Fill in this form once. After the MTUK team verifies you, sign in to the MTUK Captain app with the same email, go online, and start earning from Sharing and Private rides.
-        </p>
-        <a
-          href="#apply"
-          className="mt-6 inline-flex h-12 items-center justify-center rounded-2xl bg-[#00A84F] px-6 font-semibold text-white shadow-[0_12px_30px_rgba(0,168,79,0.25)] hover:bg-[#059669]"
-        >
-          Apply now
-        </a>
-      </div>
-      <div className="relative h-64 overflow-hidden rounded-[28px] bg-[#E7F8EE] shadow-[0_16px_50px_rgba(6,63,120,0.10)] sm:h-80">
-        <Image
-          src="/rides/rickshaw-green.webp"
-          alt="A green MTUK partner e-rickshaw"
-          fill
-          loading="eager"
-          sizes="(min-width: 1024px) 420px, 100vw"
-          className="object-cover object-[center_40%]"
-        />
-        <span className="absolute top-4 left-4 rounded-full bg-[#042D58] px-3 py-1 text-xs font-bold text-white">
-          MTUK Captain
-        </span>
-      </div>
-      </div>
-
-      <ol className="mt-8 grid gap-3 sm:mt-10 md:grid-cols-2 lg:grid-cols-4">
-        {partnerSteps.map((item) => (
-          <li key={item.step} className="rounded-2xl border border-[#DCE7F0] bg-white px-4 py-4">
-            <p className="text-xs font-extrabold text-[#FFAA00]">{item.step}</p>
-            <p className="mt-1 text-sm font-bold text-[#042D58]">{item.title}</p>
-          </li>
-        ))}
-      </ol>
-
-      <div className="mt-6 grid gap-3 md:grid-cols-2">
-        <div className="flex gap-3 rounded-2xl border border-[#00A84F]/30 bg-[#F3FCF6] p-4">
-          <Users className="mt-0.5 size-5 shrink-0 text-[#00A84F]" aria-hidden />
-          <p className="text-sm leading-6 text-[#34516B]">
-            <span className="font-bold text-[#042D58]">Sharing rides:</span> each passenger pays for their seat (from{" "}
-            {rupees(fareSlabs.shortFare)}). Pick up more passengers going your way, up to {VEHICLE_SEATS} seats, and earn from every one.
-          </p>
+    <main className="bg-white">
+      <section className="relative overflow-hidden bg-[#00602d] text-white">
+        <div className={cn(wrap, "relative z-10 py-14 sm:py-20 lg:flex lg:min-h-[min(42vw,42rem)] lg:items-center")}>
+          <div className="lg:w-[46%]">
+            <h1 className="text-4xl leading-[1.05] font-extrabold tracking-[-0.03em] text-balance sm:text-6xl">Drive with MTUK and earn money</h1>
+            <p className="mt-5 max-w-lg text-lg leading-8 text-white/85">
+              Apply once on this page. After we verify you, ride requests near you come to the MTUK Captain app, and passengers pay you in cash.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <ButtonLink href="#apply" look="earn">
+                Apply now
+              </ButtonLink>
+              <ButtonLink href="#earnings" look="ghost">
+                Check your earnings
+              </ButtonLink>
+              <AppBadge href={brand.captainAppUrl} label="MTUK Captain" />
+            </div>
+          </div>
         </div>
-        <div className="flex gap-3 rounded-2xl border border-[#063F78]/30 bg-[#F4F9FE] p-4">
-          <Lock className="mt-0.5 size-5 shrink-0 text-[#063F78]" aria-hidden />
-          <p className="text-sm leading-6 text-[#34516B]">
-            <span className="font-bold text-[#042D58]">Private rides:</span> one booking for the whole e-rickshaw pays{" "}
-            {PRIVATE_FARE_MULTIPLIER} × the seat fare (from {rupees(fareSlabs.shortFare * PRIVATE_FARE_MULTIPLIER)}). All fares are paid in cash to you.
-          </p>
+        <div data-bleed className="lg:absolute lg:right-0 lg:bottom-0">
+          <Fleet pair />
         </div>
-      </div>
-
-      <section id="earnings" className="mt-12 grid scroll-mt-20 gap-6 sm:mt-16 lg:grid-cols-[1fr_1.2fr] lg:items-start">
-        <div>
-          <p className="text-xs font-semibold tracking-[0.2em] text-[#00A84F] uppercase">Earnings calculator</p>
-          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#042D58] sm:text-3xl">How much could you collect?</h2>
-          <p className="mt-3 text-base leading-7 text-[#71869A]">
-            Move the sliders to match your day. The estimate uses the same fare rules as the app: Sharing is paid per seat,
-            Private is {PRIVATE_FARE_MULTIPLIER} × a seat. MTUK riders pay you directly in cash.
-          </p>
-        </div>
-        <EarningsCalculator />
       </section>
 
-      <h2 id="apply" className="mt-12 scroll-mt-20 text-2xl font-extrabold tracking-tight text-[#042D58] sm:mt-16 sm:text-3xl">
-        Partner application
-      </h2>
-      <div className="mt-6 rounded-[28px] bg-white p-4 shadow-[0_16px_50px_rgba(6,63,120,0.08)] sm:rounded-[32px] sm:p-10">
-        <PartnerForm />
-      </div>
+      <section className={cn(wrap, "py-16 sm:py-24")}>
+        <Heading title="How you join" />
+        <ol className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          {partnerSteps.map((step, index) => (
+            <li key={step.title} className="border-t-4 border-marigold pt-5">
+              <h3 className="text-xl font-bold text-navy">
+                {index + 1}. {step.title}
+              </h3>
+              <p className="mt-2 leading-7 text-slate-ink">{step.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="earnings" className="scroll-mt-16 bg-mist py-16 sm:py-24">
+        <div className={cn(wrap, "grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16")}>
+          <div>
+            <Heading title="What could you collect?" body="Move the sliders to match your day. The estimate uses the same fares passengers see." />
+            <dl className="mt-8 divide-y divide-line border-y border-line text-lg">
+              {[
+                [`Sharing, up to ${fareSlabs.shortKm} km`, `${rupees(fareSlabs.shortFare)} a seat`],
+                [`Sharing, up to ${fareSlabs.midKm} km`, `${rupees(fareSlabs.midFare)} a seat`],
+                [`Every km after ${fareSlabs.midKm}`, `+${rupees(fareSlabs.extraPerKm)} a seat`],
+                ["Private", `${PRIVATE_FARE_MULTIPLIER} × one seat`],
+              ].map(([label, value]) => (
+                <div key={label} className="flex justify-between gap-4 py-3.5">
+                  <dt className="text-slate-ink">{label}</dt>
+                  <dd className="font-bold text-navy tabular-nums">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <EarningsCalculator />
+        </div>
+      </section>
+
+      <section id="apply" className="scroll-mt-16 py-16 sm:py-24">
+        <div className={cn(wrap, "grid gap-10 lg:grid-cols-[19rem_1fr] lg:gap-16")}>
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <Heading title="Apply" />
+            <h3 className="mt-6 text-lg font-bold text-navy">Keep these ready</h3>
+            <ul className="mt-3 list-disc space-y-2 pl-5 leading-7 text-slate-ink marker:text-leaf">
+              {partnerNeeds.required.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            <h3 className="mt-6 text-lg font-bold text-navy">Optional, but speeds up approval</h3>
+            <ul className="mt-3 list-disc space-y-2 pl-5 leading-7 text-slate-ink marker:text-leaf">
+              {partnerNeeds.optional.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="rounded-3xl border border-line p-5 sm:p-10">
+            <PartnerForm />
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

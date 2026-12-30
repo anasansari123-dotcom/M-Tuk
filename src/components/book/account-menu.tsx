@@ -83,7 +83,7 @@ const groups: { title: string; items: Item[] }[] = [
   {
     title: "More",
     items: [
-      { href: "/partner", label: "Drive with MTUK", detail: "Become a driver partner", icon: Truck, tone: "gold" },
+      { href: "/partner", label: "Drive with MTUK", detail: "Earn money with your e-rickshaw", icon: Truck, tone: "gold" },
       { href: "/about", label: "About us", icon: Info },
       { href: "/team", label: "Our team", icon: Users },
       { href: "/login", label: "Admin desk", icon: KeyRound },

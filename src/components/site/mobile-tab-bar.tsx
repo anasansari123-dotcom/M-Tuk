@@ -26,7 +26,7 @@ export function MobileTabBar() {
         aria-current={active ? "page" : undefined}
         className={cn(
           "flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold transition-colors active:scale-95",
-          active ? "text-[#00A84F]" : "text-[#71869A]",
+          active ? "text-leaf-deep" : "text-slate-ink",
         )}
       >
         <item.icon className={cn("size-[22px]", active ? "stroke-[2.4]" : "stroke-2")} aria-hidden />
@@ -46,7 +46,7 @@ export function MobileTabBar() {
         <Link
           href="/book"
           aria-current={bookActive ? "page" : undefined}
-          className="flex flex-1 flex-col items-center justify-end gap-0.5 pb-2 text-[11px] font-bold text-[#00A84F] active:scale-95"
+          className="flex flex-1 flex-col items-center justify-end gap-0.5 pb-2 text-[11px] font-bold text-leaf-deep active:scale-95"
         >
           <span
             className={cn(
@@ -61,7 +61,7 @@ export function MobileTabBar() {
         {tab(tabs[2])}
         <a
           href={`tel:${brand.phoneIntl}`}
-          className="flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold text-[#71869A] active:scale-95"
+          className="flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold text-slate-ink active:scale-95"
         >
           <Phone className="size-[22px]" aria-hidden />
           Help

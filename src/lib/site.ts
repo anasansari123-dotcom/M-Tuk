@@ -3,7 +3,7 @@ export const brand = {
   short: "MTUK",
   tagline: "Apna Nagar. Apni Ride.",
   description:
-    "Live e-rickshaw booking for passengers and verified local service providers. Same app, same network, same fare you see before you ride.",
+    "Book an e-rickshaw with a driver MTUK has verified. The fare is fixed before you ride, and you pay in cash at the drop.",
   email: "mtukride@gmail.com",
   phone: "89798 69805",
   // E.164 form for tel: and WhatsApp links.
@@ -12,6 +12,8 @@ export const brand = {
   hours: "6:00 AM – 11:00 PM · All days",
   city: "Your nagar, on demand",
   logo: "/mtuk-logo.png",
+  // Same logo without the white margin, for the header and footer.
+  logoTrim: "/mtuk-logo-trim.webp",
   heroImage: "/hero-section.png",
   // Google Play links. Leave empty until the app is live: the site then shows "Coming soon".
   passengerAppUrl: "",
@@ -23,15 +25,43 @@ export const socials = [
   { id: "instagram", label: "Instagram", handle: "@mtuk_ride", href: "https://www.instagram.com/mtuk_ride" },
 ] as const;
 
+// Header links. The footer adds the rest (footerNav).
 export const nav = [
-  { href: "/", label: "Home" },
-  { href: "/book", label: "Book a ride" },
   { href: "/#fares", label: "Fares" },
-  { href: "/#faq", label: "FAQ" },
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/#safety", label: "Safety" },
+  { href: "/partner", label: "Drive & earn" },
   { href: "/about", label: "About" },
-  { href: "/team", label: "Team" },
-  { href: "/partner", label: "Become a partner" },
   { href: "/contact", label: "Contact" },
+];
+
+export const footerNav = [
+  {
+    title: "Ride",
+    links: [
+      { href: "/book", label: "Book a ride" },
+      { href: "/#fares", label: "Fares" },
+      { href: "/#safety", label: "Safety" },
+      { href: "/#faq", label: "FAQ" },
+    ],
+  },
+  {
+    title: "Drive",
+    links: [
+      { href: "/partner", label: "Drive with MTUK" },
+      { href: "/partner#earnings", label: "Earnings calculator" },
+      { href: "/partner#apply", label: "Apply online" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { href: "/about", label: "About" },
+      { href: "/team", label: "Team" },
+      { href: "/contact", label: "Contact" },
+      { href: "/login", label: "Admin desk" },
+    ],
+  },
 ];
 
 export const company = "M-TUK Innovations";
@@ -39,20 +69,17 @@ export const company = "M-TUK Innovations";
 export const companyAbout = {
   name: "M-TUK Innovations",
   tagline: "Innovation That Moves India.",
-  paragraphs: [
-    "M-TUK Innovations is an emerging technology-driven venture committed to transforming local mobility, transportation, logistics, and digital services through innovative, affordable, and customer-centric solutions.",
-    "Our focus is on leveraging technology to connect customers with local transport operators, businesses, and service providers through smart digital platforms. We aim to simplify everyday transportation, improve service accessibility, support local entrepreneurs, and create new business and employment opportunities, particularly in Tier-2 and Tier-3 cities.",
-  ],
+  summary:
+    "M-TUK Innovations builds digital platforms that connect people with local transport operators, businesses and service providers, mainly in Tier-2 and Tier-3 cities. MTUK Nagar Ride is our e-rickshaw booking service.",
   mission:
-    "To develop innovative, accessible, and technology-enabled solutions that simplify everyday mobility and digital services, empower local businesses and entrepreneurs, enhance customer convenience, and create sustainable livelihood opportunities across India.",
-  vision:
-    "To become a trusted innovation-driven venture that transforms local mobility and digital services across India, making technology accessible to every city and community.",
+    "Make everyday mobility and digital services simple to use, and help local drivers and businesses earn a steady living from them.",
+  vision: "Local mobility technology that every Indian city and community can use, not only the big metros.",
   coreFocus: [
-    "Smart Local Mobility Solutions",
-    "Technology-Enabled Transportation",
-    "Hyperlocal Logistics and Delivery",
-    "Digital Platforms and Services",
-    "Local Entrepreneurship and Employment Generation",
+    "Local mobility",
+    "Transport technology",
+    "Hyperlocal logistics and delivery",
+    "Digital platforms and services",
+    "Local entrepreneurship and jobs",
   ],
 };
 
@@ -194,84 +221,88 @@ export const members: Member[] = [
 ];
 
 export const story = {
-  intro:
-    "MTUK Nagar Ride started from a simple gap: passengers waiting on the roadside, and e-rickshaw drivers circling without a clear next trip.",
+  intro: "Passengers were waiting on the roadside while drivers circled without a clear next trip.",
   paragraphs: [
-    "Nagar travel is short, frequent, and local. It should not feel like a black-box taxi app built for another city. Fares should be visible. Drivers should be known. The ride should stay in the neighbourhood it belongs to.",
-    "We built one network for both sides. Passengers book in the MTUK Nagar Ride app and watch the trip live. Service providers apply here, submit documents, and go online only after the operations team verifies them. The website and the app share the same accounts, the same vehicles, and the same ride ledger.",
-    "The aim is not a marketplace of strangers. It is a trusted nagar fleet — drivers who can earn on every verified trip, and families who can send someone to the market without guessing the fare.",
-  ],
-  beliefs: [
-    { title: "Local first", body: "Routes, pricing and partners are built for nagar trips, not airport runs." },
-    { title: "Verify before pickup", body: "A driver goes online only after documents are checked by the admin team." },
-    { title: "One platform", body: "The website, the admin desk and the mobile app are the same system." },
+    "MTUK Nagar Ride started from that gap. E-rickshaw trips inside a nagar are short, frequent and local, so the fare should be visible, the driver should be known, and nobody should have to bargain at the kerb.",
+    "We built one network for both sides. Passengers book and follow the trip live. Drivers apply online, and go online only after our team has checked who they are.",
   ],
 };
 
-// How a passenger ride works, start to finish.
+// How a passenger ride works. Each step is shown with the matching screen of the passenger app.
 export const rideSteps = [
-  { title: "Set pickup and drop", body: "Your GPS location fills the pickup. Search any place, landmark or past trip for the drop." },
-  { title: "Choose Sharing or Private", body: "See both fares before you book. Sharing is per seat; Private is the whole e-rickshaw." },
-  { title: "Share your OTP", body: "Track the driver live. When they arrive, tell them your 4-digit OTP to start the ride." },
-  { title: "Pay cash at the drop", body: "The fare you saw at booking is the fare you pay. No surge, no hidden charges." },
+  {
+    title: "Set pickup and drop",
+    body: "GPS fills in where you are. Search a landmark, a market or a past trip for where you are going.",
+    image: "/app/search.webp",
+    alt: "App screen: searching for City Hospital as the drop",
+  },
+  {
+    title: "Compare both fares, then book",
+    body: "Sharing is priced per seat, for 1 to 4 seats. Private books the whole e-rickshaw. You can still switch while you wait for a driver.",
+    image: "/app/choose.webp",
+    alt: "App screen: Sharing at 15 rupees a seat next to Private at 60 rupees",
+  },
+  {
+    title: "Watch the driver arrive",
+    body: "You see the driver's name, vehicle number and distance. Give them your 4-digit OTP when you are seated.",
+    image: "/app/track.webp",
+    alt: "App screen: driver 3 minutes away, trip OTP and safety tools",
+  },
+  {
+    title: "Pay cash and rate the ride",
+    body: "The amount is the one you agreed to at booking. Rate the driver once you reach.",
+    image: "/app/done.webp",
+    alt: "App screen: ride completed, with a star rating for the driver",
+  },
 ];
 
 export const rideTypes = [
   {
     id: "sharing",
     title: "Sharing",
-    tagline: "Cheapest way to travel",
-    points: [
-      "Pay only for your seat (book 1 to 4 seats)",
-      "The driver may pick up others going your way",
-      "Your fare never goes up when others join",
-    ],
-    bestFor: "Daily travel, students, office and market trips",
+    tagline: "Pay for your seat",
+    points: ["Others going your way may join", "Your fare stays the same when they do", "Suits daily travel, college, office and market trips"],
   },
   {
     id: "private",
     title: "Private",
-    tagline: "The whole e-rickshaw, just for you",
-    points: [
-      "No other passenger on your trip",
-      "Room for up to 4 people and luggage",
-      "Often picked up faster: the driver earns more",
-    ],
-    bestFor: "Family, luggage, late evening and urgent trips",
+    tagline: "The whole e-rickshaw",
+    points: ["Nobody else is picked up on the way", "Space for your luggage", "Suits urgent and late evening trips"],
   },
 ] as const;
 
 export const safety = [
-  { title: "Verified drivers", body: "Every driver's identity and documents are checked by the MTUK team before they can take a ride." },
-  { title: "OTP on every ride", body: "The trip starts only after you share your OTP, so you always get into the right e-rickshaw." },
-  { title: "Live tracking", body: "Watch the driver come to you and follow your trip on the map until the drop." },
-  { title: "Location on record", body: "While online, a driver's live location is shared with the MTUK team and local traffic police." },
+  { title: "Drivers are checked first", body: "The MTUK team reviews each driver's identity, licence and vehicle details. Until that is done, they cannot take a ride." },
+  { title: "Your trip is live on the map", body: "Follow the driver to your pickup, then follow the trip to your drop." },
+  { title: "Share the trip with family", body: "From the app, send a link that shows where you are. They can open it without signing in." },
+  { title: "SOS in the app", body: "One button on the ride screen alerts the MTUK team. For police or medical help, call 112." },
+  { title: "Driver location on record", body: "While a driver is online, their live location is shared with the MTUK team and can be shared with local traffic police." },
 ];
 
 export const faqs = [
   {
     q: "How do I book an e-rickshaw?",
-    a: "Open the MTUK Nagar Ride app, set your pickup and drop, choose Sharing or Private, and tap Book. A nearby verified driver accepts and you can track them live.",
+    a: `Open Book a ride on this website and sign in with your email. Set your pickup and drop, choose Sharing or Private, and confirm. A nearby verified driver accepts and you can track them live. ${brand.passengerAppUrl ? "The MTUK Nagar Ride app on Google Play works the same way." : "The MTUK Nagar Ride app is coming soon on Google Play."}`,
   },
   {
     q: "What is the difference between Sharing and Private?",
-    a: "Sharing is priced per seat and the driver may pick up other passengers going your way. Private books the whole e-rickshaw for you (up to 4 people) and costs 4 times the seat fare.",
+    a: "Sharing is priced per seat, and the driver may pick up other passengers going your way. Private books the whole e-rickshaw for you and costs 4 times the seat fare.",
   },
   {
     q: "How is the fare calculated?",
     a: "A sharing seat costs ₹10 up to 3 km, ₹15 up to 5 km, then ₹5 for every extra km. Private is 4 times that. The fare is fixed when you book and does not change during the ride.",
   },
   {
-    q: "Can I switch between Sharing and Private after booking?",
-    a: "Yes. While you are still waiting for a driver, you can switch on the ride screen. The app shows the new fare before you switch.",
-  },
-  {
     q: "How do I pay?",
-    a: "Pay the driver in cash when you reach your drop.",
+    a: "In cash, to the driver, when you reach your drop.",
   },
   {
-    q: "Can I cancel a ride?",
-    a: "Yes, from the ride screen, until the driver reaches your pickup. Just pick a reason so we can improve.",
+    q: "Can I cancel a ride? Is there a fee?",
+    a: "You can cancel from the ride screen until the driver reaches your pickup. There is no cancellation fee right now.",
+  },
+  {
+    q: "What should I do if I feel unsafe?",
+    a: `Press SOS on the ride screen in the app to alert the MTUK team, and call 112 for police or medical help. You can also call us on +91 ${brand.phone}.`,
   },
   {
     q: "When does MTUK run?",
@@ -284,24 +315,20 @@ export const faqs = [
 ];
 
 export const partnerSteps = [
-  {
-    step: "01",
-    title: "Apply on this website",
-    body: "Share your details and take a live photo. Aadhaar, licence and vehicle photo uploads are optional but speed up approval.",
-  },
-  {
-    step: "02",
-    title: "Admin verifies you",
-    body: "The operations team reviews your details, live photo and any documents you shared on the same dashboard that runs live rides.",
-  },
-  {
-    step: "03",
-    title: "Sign in to MTUK Captain",
-    body: "Open the MTUK Captain app and sign in with the email and password from your application. Your profile is already waiting.",
-  },
-  {
-    step: "04",
-    title: "Go online and earn",
-    body: "Get nearby Private and Sharing requests, start each trip with the passenger's OTP, and collect cash at the drop.",
-  },
+  { title: "Apply online", body: "Fill in one form and take a live photo on your phone." },
+  { title: "We verify you", body: "The MTUK team checks your details and any documents you add." },
+  { title: "Sign in to MTUK Captain", body: "Use the email and password from your application." },
+  { title: "Go online and earn", body: "Accept nearby requests, start with the passenger's OTP, collect cash at the drop." },
 ];
+
+// What the partner form asks for. Keep in step with components/site/partner-form.tsx.
+export const partnerNeeds = {
+  required: [
+    "Aadhaar number (we store only the last 4 digits)",
+    "Driving licence number and expiry date",
+    "Vehicle registration number and model",
+    "Your address, mobile number and email",
+    "A live photo taken in the form",
+  ],
+  optional: ["Aadhaar card, front and back", "Driving licence copy", "Vehicle photo with the number plate visible"],
+};

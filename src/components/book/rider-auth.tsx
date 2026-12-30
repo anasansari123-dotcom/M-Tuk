@@ -7,6 +7,8 @@ import { Loader2, Lock, Mail } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, errorText } from "@/lib/rider-api";
+import { supabaseConfigured } from "@/lib/env";
+import { brand } from "@/lib/site";
 import { getBrowserClient } from "@/lib/supabase/browser";
 import { cn } from "@/lib/utils";
 
@@ -60,14 +62,29 @@ type Step = "signin" | "code-email" | "code-verify" | "profile";
 
 // Sign in / create a passenger account. Same Supabase accounts as the MTUK Nagar Ride app:
 // email OTP to prove the email, then name, mobile and password.
-export function RiderAuth({
-  pendingUser,
-  onDone,
-}: {
+type RiderAuthProps = {
   // A signed-in user who still has to finish their profile (opens the profile step).
   pendingUser: User | null;
   onDone: () => void;
-}) {
+};
+
+export function RiderAuth(props: RiderAuthProps) {
+  // The form needs a Supabase client. Without the env values, creating one throws and fails the build.
+  if (!supabaseConfigured) {
+    return (
+      <p className="text-center text-slate-ink">
+        Sign in is not available right now. Please call{" "}
+        <a href={`tel:${brand.phoneIntl}`} className="font-semibold text-leaf-deep">
+          +91 {brand.phone}
+        </a>
+        .
+      </p>
+    );
+  }
+  return <RiderAuthForm {...props} />;
+}
+
+function RiderAuthForm({ pendingUser, onDone }: RiderAuthProps) {
   const supabase = getBrowserClient();
   const [step, setStep] = useState<Step>(pendingUser ? "profile" : "signin");
   const [mode, setMode] = useState<"login" | "signup">("login");

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Building2, Eye, Network, Store, Target, Truck, Users } from "lucide-react";
-import { brand, companyAbout, team } from "@/lib/site";
+import { ButtonLink, Heading, wrap } from "@/components/site/blocks";
+import { Reveal } from "@/components/site/reveal";
 import { pageMetadata } from "@/lib/seo";
+import { brand, companyAbout, members, story, team } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = pageMetadata({
   title: "About Us",
@@ -12,147 +14,84 @@ export const metadata: Metadata = pageMetadata({
   keywords: ["about MTUK", "M-TUK Innovations startup", "local mobility startup India"],
 });
 
-const focusIcons = [Network, Truck, Store, Building2, Users];
-
-const pillars = [
-  {
-    title: "A nagar network, not a generic taxi layer",
-    body: "E-rickshaws move people across short, familiar routes. MTUK is shaped around that: fixed fares, Sharing seats or a Private ride, neighbourhood pickup, and drivers from the area.",
-  },
-  {
-    title: "Two products, one system",
-    body: "Passengers book in the MTUK Nagar Ride app. Drivers apply on this website and ride in the MTUK Captain app. Our team verifies every driver and watches live rides from one desk.",
-  },
-  {
-    title: "Trust is a gate, not a badge",
-    body: "A driver can sign in after applying, but cannot take a single ride until our team has checked their identity and documents. Every ride also starts with the passenger's OTP.",
-  },
+const people = [
+  ...team.map((person) => ({ slug: person.slug, name: person.name, role: person.title, photo: person.photo })),
+  ...members,
 ];
 
 export default function AboutPage() {
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-16">
-      {/* Company intro */}
-      <p className="text-xs font-semibold tracking-[0.2em] text-[#00A84F] uppercase">About Us</p>
-      <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#042D58] sm:text-5xl">{companyAbout.name}</h1>
-      <p className="mt-2 text-lg font-bold text-[#B08A3E] sm:text-xl">{companyAbout.tagline}</p>
-      <div className="mt-6 max-w-4xl space-y-4 text-base leading-8 text-[#34516B] sm:text-lg">
-        {companyAbout.paragraphs.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
-        ))}
+    <main className="bg-white">
+      <section className={cn(wrap, "grid gap-10 py-12 sm:py-20 lg:grid-cols-[1.35fr_1fr] lg:gap-16")}>
+        <h1 className="text-4xl leading-[1.08] font-extrabold tracking-[-0.03em] text-balance text-navy sm:text-5xl xl:text-6xl">{story.intro}</h1>
+        <div className="space-y-5 text-lg leading-8 text-slate-ink lg:pt-2">
+          {story.paragraphs.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
+      </section>
+
+      <div className="relative h-64 sm:h-96 lg:h-[30rem]">
+        <Image src={brand.heroImage} alt="MTUK e-rickshaws in red, blue and green" fill loading="eager" sizes="100vw" className="object-cover object-[75%_62%]" />
       </div>
 
-      {/* Mission & vision */}
-      <div className="mt-10 grid gap-4 sm:mt-14 sm:gap-6 md:grid-cols-2">
-        <article className="rounded-3xl bg-[#042D58] p-6 text-white sm:p-8">
-          <span className="grid size-11 place-items-center rounded-2xl bg-white/10">
-            <Target className="size-5 text-[#FFAA00]" aria-hidden />
-          </span>
-          <h2 className="mt-4 text-xl font-extrabold sm:text-2xl">Our Mission</h2>
-          <p className="mt-3 leading-7 text-white/80">{companyAbout.mission}</p>
-        </article>
-        <article className="rounded-3xl bg-white p-6 shadow-[0_12px_40px_rgba(6,63,120,0.06)] sm:p-8">
-          <span className="grid size-11 place-items-center rounded-2xl bg-[#E7F8EE]">
-            <Eye className="size-5 text-[#00A84F]" aria-hidden />
-          </span>
-          <h2 className="mt-4 text-xl font-extrabold text-[#042D58] sm:text-2xl">Our Vision</h2>
-          <p className="mt-3 leading-7 text-[#34516B]">{companyAbout.vision}</p>
-        </article>
-      </div>
+      <section className="bg-navy py-16 text-white sm:py-24">
+        <div className={wrap}>
+          <Heading dark title={companyAbout.name} body={companyAbout.summary} className="max-w-3xl" />
+          <dl className="mt-12 grid gap-10 border-t border-white/20 pt-10 md:grid-cols-3">
+            <div>
+              <dt className="text-xl font-bold">Mission</dt>
+              <dd className="mt-3 leading-8 text-white/80">{companyAbout.mission}</dd>
+            </div>
+            <div>
+              <dt className="text-xl font-bold">Vision</dt>
+              <dd className="mt-3 leading-8 text-white/80">{companyAbout.vision}</dd>
+            </div>
+            <div>
+              <dt className="text-xl font-bold">What we work on</dt>
+              <dd className="mt-3">
+                <ul className="space-y-1.5 leading-7 text-white/80">
+                  {companyAbout.coreFocus.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </section>
 
-      {/* Core focus */}
-      <section className="mt-10 sm:mt-14">
-        <h2 className="text-2xl font-extrabold tracking-tight text-[#042D58] sm:text-3xl">Our Core Focus</h2>
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {companyAbout.coreFocus.map((item, index) => {
-            const Icon = focusIcons[index % focusIcons.length];
-            return (
-              <li
-                key={item}
-                className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-[0_12px_40px_rgba(6,63,120,0.06)]"
-              >
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#E7F8EE]">
-                  <Icon className="size-5 text-[#00A84F]" aria-hidden />
-                </span>
-                <span className="font-semibold text-[#042D58]">{item}</span>
-              </li>
-            );
-          })}
+      <section className={cn(wrap, "py-16 sm:py-24")}>
+        <Heading title="The people behind MTUK" />
+        <ul className="mt-10 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-6">
+          {people.map((person, index) => (
+            <li key={person.slug}>
+              <Reveal delay={index * 0.06}>
+                <Link href={`/team#${person.slug}`} className="group block">
+                  <span className="block overflow-hidden rounded-2xl bg-mist">
+                    <Image
+                      src={person.photo}
+                      alt={`Portrait of ${person.name}`}
+                      width={480}
+                      height={560}
+                      sizes="(min-width: 1024px) 190px, 45vw"
+                      className="aspect-[6/7] w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  </span>
+                  <span className="mt-4 block text-lg font-bold text-navy group-hover:underline">{person.name}</span>
+                  <span className="mt-0.5 block text-slate-ink">{person.role}</span>
+                </Link>
+              </Reveal>
+            </li>
+          ))}
         </ul>
-      </section>
-
-      {/* Founders: name + picture only */}
-      <section className="mt-12 sm:mt-16">
-        <h2 className="text-2xl font-extrabold tracking-tight text-[#042D58] sm:text-3xl">Our Founders</h2>
-        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6">
-          {team.map((person) => (
-            <Link
-              key={person.slug}
-              href={`/team#${person.slug}`}
-              className="group overflow-hidden rounded-3xl bg-white shadow-[0_12px_40px_rgba(6,63,120,0.06)] transition hover:shadow-[0_12px_40px_rgba(6,63,120,0.14)]"
-            >
-              <Image
-                src={person.photo}
-                alt={`Portrait of ${person.name}`}
-                width={320}
-                height={360}
-                className="aspect-[8/9] w-full object-cover object-top transition duration-300 group-hover:scale-[1.02]"
-              />
-              <p className="px-4 py-4 text-center text-base font-bold text-[#042D58] sm:text-lg">Mr. {person.name}</p>
-            </Link>
-          ))}
+        <div className="mt-14 flex flex-wrap gap-3 border-t border-line pt-10">
+          <ButtonLink href="/partner">Become a partner</ButtonLink>
+          <ButtonLink href="/contact" look="outline">
+            Contact us
+          </ButtonLink>
         </div>
       </section>
-
-      {/* Product: MTUK Nagar Ride */}
-      <section className="mt-14 sm:mt-20">
-        <p className="text-xs font-semibold tracking-[0.2em] text-[#00A84F] uppercase">Our product</p>
-        <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#042D58] sm:text-3xl">
-          {brand.name}: the e-rickshaw layer for your nagar.
-        </h2>
-        <p className="mt-4 text-base leading-8 text-[#71869A] sm:text-lg">{brand.description}</p>
-        <div className="relative mt-8 aspect-[2/1] overflow-hidden rounded-3xl bg-[#E7F8EE] shadow-[0_12px_40px_rgba(6,63,120,0.08)]">
-          <Image
-            src={brand.heroImage}
-            alt="MTUK e-rickshaws in red, blue and green"
-            fill
-            sizes="(min-width: 1024px) 960px, 100vw"
-            className="object-cover object-right"
-          />
-        </div>
-
-        <div className="mt-8 space-y-4 sm:space-y-6">
-          {pillars.map((item) => (
-            <article key={item.title} className="rounded-3xl bg-white p-5 shadow-[0_12px_40px_rgba(6,63,120,0.06)] sm:p-7">
-              <h3 className="text-lg font-bold text-[#042D58] sm:text-xl">{item.title}</h3>
-              <p className="mt-3 leading-7 text-[#34516B]">{item.body}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <div className="mt-8 rounded-[28px] bg-[#042D58] p-5 text-white sm:mt-12 sm:p-8">
-        <h2 className="text-xl font-extrabold sm:text-2xl">How a driver joins MTUK</h2>
-        <ol className="mt-6 space-y-4 text-sm text-white/80 sm:text-base">
-          <li>
-            <span className="font-semibold text-[#FFAA00]">1. Apply.</span> Fill in your details on the Become a partner page and take a live photo.
-          </li>
-          <li>
-            <span className="font-semibold text-[#FFAA00]">2. Verify.</span> Our team checks your licence, vehicle papers, photo and ID, and tells you the result.
-          </li>
-          <li>
-            <span className="font-semibold text-[#FFAA00]">3. Drive.</span> Sign in to the MTUK Captain app with the same email, go online, and take Sharing and Private rides.
-          </li>
-        </ol>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Link href="/partner" className="inline-flex h-12 items-center justify-center rounded-2xl bg-[#00A84F] px-5 text-sm font-semibold text-white">
-            Become a partner
-          </Link>
-          <Link href="/team" className="inline-flex h-12 items-center justify-center rounded-2xl border border-white/20 px-5 text-sm font-semibold">
-            Meet the team
-          </Link>
-        </div>
-      </div>
     </main>
   );
 }

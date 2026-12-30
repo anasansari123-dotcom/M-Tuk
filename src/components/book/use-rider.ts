@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { AuthChangeEvent, User } from "@supabase/supabase-js";
 import { isDriverUser, profileIncomplete, riderFrom, type Rider } from "@/components/book/rider-auth";
+import { supabaseConfigured } from "@/lib/env";
 import { getBrowserClient } from "@/lib/supabase/browser";
 
 export type RiderSession =
@@ -22,7 +23,7 @@ function sessionFor(user: User | null): RiderSession {
 // The signed-in passenger on the website. getUser() asks Supabase to confirm the token,
 // so a hand-edited cookie never counts as signed in.
 export function useRider() {
-  const [session, setSession] = useState<RiderSession>({ state: "loading" });
+  const [session, setSession] = useState<RiderSession>({ state: supabaseConfigured ? "loading" : "signed-out" });
 
   const refresh = useCallback(async () => {
     const { data } = await getBrowserClient().auth.getUser();
@@ -30,6 +31,8 @@ export function useRider() {
   }, []);
 
   useEffect(() => {
+    // Without the Supabase env values the client throws and takes the whole page down.
+    if (!supabaseConfigured) return;
     const supabase = getBrowserClient();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- state is set after the network call returns
     void refresh();

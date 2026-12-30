@@ -11,8 +11,9 @@ export default async function PublicLayout({ children }: LayoutProps<"/">) {
   const admin = supabaseConfigured ? await checkAdmin().catch(() => null) : null;
 
   return (
+    // overflow-x-clip, not hidden: hidden makes a scroll container and breaks the sticky header.
     // Phones get an app-style bottom tab bar; the page leaves room for it.
-    <div className="flex min-h-full flex-col overflow-x-hidden bg-[#F4F8FC] pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+    <div className="site flex min-h-full flex-col overflow-x-clip bg-mist pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
       <script
         type="application/ld+json"
         // Static, site-owned data: escape "<" so the JSON can never close the script tag.

@@ -551,7 +551,6 @@ function AppSummaries() {
 export default function PrivacyPage() {
   return (
     <LegalPage
-      eyebrow="Legal"
       title="Privacy Policy"
       updated={`${PRIVACY_UPDATED} · Version ${PRIVACY_VERSION}`}
       intro={

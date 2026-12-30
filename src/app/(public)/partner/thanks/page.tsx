@@ -13,17 +13,17 @@ export default function PartnerThanksPage() {
       <span className="mx-auto grid size-16 place-items-center rounded-full bg-[#E7F8EE] text-[#00A84F]">
         <CheckCircle2 className="size-8" aria-hidden />
       </span>
-      <h1 className="mt-6 text-3xl font-extrabold text-[#042D58]">Documents received</h1>
-      <p className="mt-4 leading-7 text-[#71869A]">
-        The operations team will review your Aadhaar, PAN, licence, RC and live photo. If anything needs fixing, you will see a message from the team in the app. When you are approved, open the MTUK Nagar Ride app and sign in with this email. Use the password you just chose, or your existing app password if this email was already registered. Then go online to pick up rides.
+      <h1 className="mt-6 text-3xl font-extrabold text-navy">Application received</h1>
+      <p className="mt-4 leading-7 text-slate-ink">
+        The MTUK team will review your details, live photo and any documents you added. If something needs fixing, you will see a message in the MTUK Captain app. Once you are approved, sign in to MTUK Captain with this email and go online. Use the password you just chose, or your existing password if this email was already registered.
       </p>
-      <p className="mt-3 text-sm text-[#71869A]">Until then the app will show your account as in review, and pickup stays locked.</p>
+      <p className="mt-3 text-sm text-slate-ink">Until then the app shows your account as in review, and you cannot take rides.</p>
       <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-        <Link href="/" className="rounded-2xl bg-[#00A84F] px-5 py-2.5 text-sm font-semibold text-white">
+        <Link href="/" className="rounded-xl bg-leaf-deep px-5 py-2.5 text-sm font-semibold text-white">
           Back to home
         </Link>
-        <Link href="/contact" className="rounded-2xl border border-[#DCE7F0] bg-white px-5 py-2.5 text-sm font-semibold text-[#042D58]">
-          Contact the desk
+        <Link href="/contact" className="rounded-xl border border-[#DCE7F0] bg-white px-5 py-2.5 text-sm font-semibold text-navy">
+          Contact us
         </Link>
       </div>
     </main>

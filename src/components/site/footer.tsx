@@ -1,63 +1,64 @@
 import Link from "next/link";
+import { ButtonLink, wrap } from "@/components/site/blocks";
 import { Logo } from "@/components/site/logo";
 import { SocialLinks } from "@/components/site/social-icons";
-import { brand, nav } from "@/lib/site";
+import { brand, company, footerNav } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
+// Phones use the bottom tab bar and the Account page links instead.
 export function SiteFooter() {
   return (
-    <footer className="hidden border-t border-[#DCE7F0] bg-white md:block">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-4 md:gap-10 md:py-14">
-        <div className="md:col-span-2">
-          <Logo />
-          <p className="mt-4 max-w-md text-sm leading-6 text-[#71869A]">{brand.description}</p>
-          <p className="mt-3 text-sm font-semibold text-[#063F78]">{brand.tagline}</p>
-          <SocialLinks className="mt-5" />
-        </div>
+    <footer className="hidden bg-navy text-white md:block print:hidden">
+      <div className={cn(wrap, "grid gap-12 py-16 lg:grid-cols-[1.4fr_2fr]")}>
         <div>
-          <p className="text-xs font-semibold tracking-[0.2em] text-[#00A84F] uppercase">Explore</p>
-          <ul className="mt-4 space-y-2.5 text-sm">
-            {nav.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className="text-[#34516B] hover:text-[#042D58]">
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <Logo className="rounded-xl bg-white px-3 py-2" />
+          <p className="mt-6 text-2xl font-bold tracking-tight">{brand.tagline}</p>
+          <p className="mt-3 leading-7 text-white/80">
+            Every day, {brand.hours.split(" · ")[0]}
+            <br />
+            <a href={`tel:${brand.phoneIntl}`} className="hover:underline">
+              +91 {brand.phone}
+            </a>
+            <br />
+            <a href={`mailto:${brand.email}`} className="hover:underline">
+              {brand.email}
+            </a>
+          </p>
+          <SocialLinks tone="dark" className="mt-5" />
         </div>
-        <div>
-          <p className="text-xs font-semibold tracking-[0.2em] text-[#00A84F] uppercase">Operations</p>
-          <ul className="mt-4 space-y-2.5 text-sm text-[#34516B]">
-            <li>{brand.hours}</li>
-            <li>
-              <a href={`tel:${brand.phoneIntl}`} className="hover:text-[#042D58]">
-                +91 {brand.phone}
-              </a>
-            </li>
-            <li>
-              <a href={`mailto:${brand.email}`} className="break-all hover:text-[#042D58]">
-                {brand.email}
-              </a>
-            </li>
-            <li>
-              <Link href="/login" className="hover:text-[#042D58]">
-                Admin desk
-              </Link>
-            </li>
-          </ul>
+        <div className="grid grid-cols-3 gap-8">
+          {footerNav.map((group) => (
+            <div key={group.title}>
+              <p className="font-bold">{group.title}</p>
+              <ul className="mt-4 space-y-3 text-white/80">
+                {group.links.map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href} className="hover:text-white hover:underline">
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <ButtonLink href="/book" className="col-span-3 justify-self-start bg-leaf-deep">
+            Book a ride
+          </ButtonLink>
         </div>
       </div>
-      <div className="border-t border-[#DCE7F0] bg-[#F4F8FC]">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-4 text-xs text-[#71869A] sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>© {new Date().getFullYear()} {brand.name}. All rights reserved.</p>
-          <p className="flex flex-wrap gap-x-4 gap-y-1">
-            <Link href="/terms" className="hover:text-[#042D58]">
+      <div className="border-t border-white/15">
+        <div className={cn(wrap, "flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-5 pr-24 text-sm text-white/75")}>
+          <p>
+            © {new Date().getFullYear()} {company}
+          </p>
+          <p className="flex flex-wrap gap-x-6">
+            <Link href="/terms" className="hover:text-white">
               Terms &amp; Conditions
             </Link>
-            <Link href="/privacy" className="hover:text-[#042D58]">
+            <Link href="/privacy" className="hover:text-white">
               Privacy Policy
             </Link>
-            <Link href="/privacy#delete-account" className="hover:text-[#042D58]">
+            <Link href="/privacy#delete-account" className="hover:text-white">
               Delete account
             </Link>
           </p>

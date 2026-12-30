@@ -18,13 +18,12 @@ export default async function BookPage() {
   const admin = supabaseConfigured ? await checkAdmin().catch(() => null) : null;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-12">
-      <p className="hidden text-xs font-semibold tracking-[0.2em] text-[#00A84F] uppercase sm:block">Book online</p>
+    <main className="mx-auto max-w-[76rem] px-4 py-6 sm:px-8 sm:py-12">
       {/* On phones the map is the top of the page, like the app; the heading stays for screen readers. */}
       <h1 className="sr-only text-4xl font-extrabold tracking-tight text-[#042D58] sm:not-sr-only sm:mt-2 sm:block">
         Book an e-rickshaw, no app needed
       </h1>
-      <p className="mt-2 hidden max-w-2xl text-[#71869A] sm:block">
+      <p className="mt-2 hidden max-w-2xl text-lg text-slate-ink sm:block">
         Same drivers, same fares and the same OTP check as the {brand.name} app. Service hours: {brand.hours}.
       </p>
       <div className="sm:mt-8">

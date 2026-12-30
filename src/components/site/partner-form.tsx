@@ -29,7 +29,7 @@ function Field({
         {label}
       </Label>
       {children}
-      {hint ? <p className="text-xs text-[#71869A]">{hint}</p> : null}
+      {hint ? <p className="text-xs text-slate-ink">{hint}</p> : null}
     </div>
   );
 }
@@ -45,7 +45,7 @@ function SectionTitle({ step, eyebrow, title, body, color }: { step: string; eye
           {eyebrow}
         </p>
         <h2 className="mt-0.5 text-xl font-extrabold text-[#042D58]">{title}</h2>
-        {body ? <p className="mt-1 text-sm text-[#71869A]">{body}</p> : null}
+        {body ? <p className="mt-1 text-sm text-slate-ink">{body}</p> : null}
       </div>
     </div>
   );
@@ -117,7 +117,7 @@ export function PartnerForm() {
       </section>
 
       <section className="space-y-5">
-        <SectionTitle step="2" eyebrow="App login" title="Your MTUK Nagar Ride password" body="After approval, sign in to the app with this email and password." color="#079BE5" />
+        <SectionTitle step="2" eyebrow="App login" title="Your MTUK Captain password" body="After approval, sign in to MTUK Captain with this email and password." color="#079BE5" />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="password" label="Create app password" hint="At least 6 characters.">
             <Input id="password" name="password" type="password" required autoComplete="new-password" minLength={6} className="h-11" />
@@ -190,11 +190,11 @@ export function PartnerForm() {
       </section>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <Button type="submit" disabled={pending} className="h-12 w-full rounded-2xl bg-[#00A84F] text-base font-semibold hover:bg-[#059669] sm:w-auto sm:px-8">
+        <Button type="submit" disabled={pending} className="h-12 w-full rounded-xl bg-leaf-deep text-base font-semibold hover:bg-[#00652f] sm:w-auto sm:px-8">
           {pending ? <Loader2 className="animate-spin" aria-hidden /> : null}
           {pending ? "Uploading documents…" : "Submit for verification"}
         </Button>
-        <p className="flex items-center gap-1.5 text-xs text-[#71869A]">
+        <p className="flex items-center gap-1.5 text-xs text-slate-ink">
           <Lock className="size-3.5" aria-hidden /> Stored privately. MTUK admins check them; traffic police can see your photo and vehicle photo.
         </p>
       </div>
